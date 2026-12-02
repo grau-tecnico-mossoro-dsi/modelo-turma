@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Cadastro - Alunos</title>
+    <title>Cadastro - Biblioteca</title>
     <!-- ordem: dados.js, regras.js e, por último, o script desta tela -->
     <script src="dados.js" defer></script>
     <script src="regras.js" defer></script>
@@ -14,12 +14,12 @@
         <a href="cadastro.html">Cadastro</a> |
         <a href="lista.html">Lista</a>
     </nav>
-    <h1>Cadastrar aluno</h1>
-    <form id="form-aluno">
-        <p><label for="nome">Nome</label> <input id="nome"></p>
-        <p><label for="nota">Nota (0 a 10)</label> <input id="nota"></p>
+    <h1>Cadastrar livro</h1>
+    <form id="form-livro">
+        <p><label for="titulo">Título</label> <input id="titulo"></p>
+        <p><label for="exemplares">Exemplares (1 a 20)</label> <input id="exemplares"></p>
         <button type="submit">Cadastrar</button>
     </form>
-    <p id="mensagem"></p>
+    <p id="mensagem" role="status"></p>
 </body>
 </html>

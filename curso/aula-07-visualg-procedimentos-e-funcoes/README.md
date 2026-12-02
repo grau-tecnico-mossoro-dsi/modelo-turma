@@ -1,6 +1,6 @@
 **Lógica de Programação** · Técnico em Desenvolvimento de Sistemas · Grau Técnico
 
-[← Anterior](../aula-06-visualg-vetores-matrizes-e-arquivo/README.md) · [Índice do curso](../README.md) · [Próxima →](../aula-08-js-primeiro-contato-tipos-e-operadores/README.md)
+[← Anterior](../aula-06-visualg-vetores-e-matrizes/README.md) · [Índice do curso](../README.md) · [Próxima →](../aula-08-js-primeiro-contato-tipos-e-operadores/README.md)
 
 ---
 
@@ -12,12 +12,12 @@
 - Escrever **procedimentos** (fazem uma tarefa, não devolvem valor) e **funções** (calculam e **devolvem** um valor com `retorne`);
 - Usar **parâmetros** para que a mesma parte sirva para valores diferentes;
 - Diferenciar **variável local** e **variável global**;
-- Reorganizar o projeto em `mostrarGrade`, `lerOpcao(maximo)`, `horarioLivre(dia, turno)`, `turmaCabe(alunos, capacidade)` e `turnoPermitido(dia, turno)`;
+- Escrever as regras do projeto como funções: `lerOpcao(maximo)`, `turnoPermitido(dia, turno)`, `turmaCabe(alunos, capacidade)`, `horarioLivre(dia, turno)` e `horarioDoTurno(turno)`, e o procedimento `mostrarGrade`;
 - Revisar todo o Portugol visto até aqui, antes de começar o JavaScript.
 
 ## 7.1 O problema: o mesmo trecho, cinco vezes
 
-Abra o seu `alunos/<sua-pasta>/portugol/reserva-laboratorio.alg` do CP2 e procure este trecho:
+Abra o seu `alunos/<sua-pasta>/portugol/aula06-grade-da-semana.alg` do CP2 e procure este trecho:
 
 ```
 repita
@@ -25,9 +25,9 @@ repita
 ate (dia >= 1) e (dia <= 6)
 ```
 
-Agora procure os parecidos: o mesmo `repita` aparece para a opção do menu (1 a 8), para a turma escolhida na lista, para o turno (1 a 3)... Muda só **a variável** e **o número máximo**. Se amanhã a regra mudar ("mostrar uma mensagem quando a opção for inválida"), você vai ter que alterar em quatro lugares, e vai esquecer um.
+Agora procure os parecidos: o mesmo `repita` aparece para a opção do menu (1 a 3), para o número de alunos (1 a 60), para o turno (1 a 3)... Muda só **a variável** e **o número máximo**. Se amanhã a regra mudar ("mostrar uma mensagem quando a opção for inválida"), você vai ter que alterar em quatro lugares, e vai esquecer um.
 
-Outro sintoma: o algoritmo passou de 150 linhas, tudo dentro de um único `inicio ... fimalgoritmo`. Para achar "onde a grade é mostrada", é preciso ler tudo.
+Outro sintoma: o algoritmo já passa de 80 linhas, tudo dentro de um único `inicio ... fimalgoritmo`. Para achar "onde a grade é mostrada", é preciso ler tudo.
 
 A solução é dar **nome** a cada pedaço do programa e chamá-lo pelo nome quando precisar. Esses pedaços se chamam **procedimentos** e **funções** (em geral, **sub-rotinas**).
 
@@ -35,13 +35,13 @@ A solução é dar **nome** a cada pedaço do programa e chamá-lo pelo nome qua
    ANTES (um bloco só)                 DEPOIS (partes com nome)
    ┌───────────────────────┐          ┌──────────────────────┐
    │ menu + validação      │          │ inicio               │
-   │ cadastro + validação  │          │   repita             │
-   │ listagem              │          │     opcao <- lerOpcao(8)
-   │ busca                 │   ───►   │     escolha opcao    │
-   │ reserva + validação   │          │       caso 1: mostrarLaboratorios
-   │ sábado, capacidade,   │          │       caso 6: mostrarGrade
+   │ turma + validação     │          │   repita             │
+   │ dia + validação       │          │     opcao <- lerOpcao(3)
+   │ turno + validação     │   ───►   │     escolha opcao    │
+   │ reserva:              │          │       caso 1: reservar
+   │ sábado, capacidade,   │          │       caso 2: mostrarGrade
    │ conflito, grade       │          │       ...            │
-   │ ... 150 linhas        │          │ fimalgoritmo         │
+   │ ... 80 linhas         │          │ fimalgoritmo         │
    └───────────────────────┘          └──────────────────────┘
                                        + lerOpcao, horarioLivre,
                                          mostrarGrade... separados
@@ -238,111 +238,72 @@ Por que não deixar tudo global? Porque, se `mostrarGrade` usasse a variável gl
 
 > No VisualG, neste curso, os **vetores e a matriz ficam globais** e as sub-rotinas os usam diretamente: não passamos vetor como parâmetro. No JavaScript (aula 10) isso fica mais flexível.
 
-## 7.7 Projeto da disciplina: o que fazemos hoje
+## 7.7 Projeto da disciplina: a entrega de hoje
 
-Hoje o `.alg` do CP2 é **reorganizado**: o comportamento não muda (o menu continua igual), mas o código fica dividido em partes.
+**Hoje:** `alunos/<sua-pasta>/portugol/aula07-regras-em-funcoes.alg`, um arquivo **novo**. As regras da reserva, que nas aulas 4 a 6 eram `se` soltos no meio do programa, viram **funções com nome**. Você **não** precisa reorganizar os arquivos anteriores: este programa existe para escrever e testar as funções.
 
-**Passo 1. `procedimento linha`.** Troque todos os `escreval("-----...")` por `linha`.
+### As sub-rotinas que o arquivo precisa ter
 
-**Passo 2. `funcao lerOpcao(maximo)`.** O `repita` que aparecia 4 vezes vira uma função. O que muda entre as cópias (o máximo) vira parâmetro; o valor lido é devolvido:
+O nome, os parâmetros e o tipo devolvido são **obrigatórios**: na aula 10, cada uma vira uma `function` em JavaScript com o mesmo nome.
 
-```
-funcao lerOpcao(maximo: inteiro): inteiro
-var
-   valor: inteiro
-inicio
-   repita
-      leia(valor)
-      se (valor < 1) ou (valor > maximo) entao
-         escreval("Opção inválida. Escolha de 1 a ", maximo, ".")
-      fimse
-   ate (valor >= 1) e (valor <= maximo)
-   retorne valor
-fimfuncao
-```
+| Sub-rotina | Tipo | Recebe | Faz / devolve |
+|---|---|---|---|
+| `linha` | procedimento | nada | Escreve uma linha de `-` |
+| `lerOpcao(maximo)` | função `inteiro` | o maior valor aceito | Lê um número até ele ficar entre 1 e `maximo`; avisa "Opção inválida. Escolha de 1 a N." a cada erro; devolve o número |
+| `turnoPermitido(dia, turno)` | função `logico` | dia e turno | **falso** só no sábado à tarde ou à noite |
+| `turmaCabe(alunos, capacidade)` | função `logico` | dois números | **verdadeiro** se os alunos cabem |
+| `horarioLivre(dia, turno)` | função `logico` | dia e turno | **verdadeiro** se a célula da grade está vazia |
+| `horarioDoTurno(turno)` | função `caractere` | o turno | `"Manhã, 08h às 12h"`, `"Tarde, 13h30 às 17h30"` ou `"Noite, 18h30 às 22h30"` |
+| `limparGrade` | procedimento | nada | Deixa todas as células da grade com `""` |
+| `mostrarGrade` | procedimento | nada | Mostra a grade como na aula 6, usando `turnoPermitido` e `horarioLivre` |
 
-E o uso fica assim:
+A `grade` (`vetor[1..6, 1..3] de caractere`) é **global**: a `horarioLivre` e a `mostrarGrade` enxergam a grade. Os contadores dos laços ficam **locais** (seção 7.6).
 
-```
-opcao <- lerOpcao(8)                        // menu
-escolhida <- lerOpcao(quantidadeTurmas)     // turma da lista numerada
-dia <- lerOpcao(6)                          // segunda a sábado
-turno <- lerOpcao(3)                        // manhã, tarde, noite
-```
+### O programa principal
 
-Quatro trechos de 6 linhas viraram 4 linhas. E a mensagem "Opção inválida" agora aparece em **todas** as perguntas, porque está escrita num lugar só.
+1. Chama `limparGrade` e grava duas reservas fixas: `ADM09` na terça de manhã (`[2, 1]`) e `DSI02` na quarta à noite (`[3, 3]`).
+2. **Parte 1, testes:** chama cada função com os valores da tabela abaixo e mostra, na mesma linha, o resultado e o esperado. Depois, chama `mostrarGrade`.
+3. **Parte 2, um pedido:** lê o número de alunos, o dia e o turno **com a `lerOpcao`**. Depois, usa as funções para dizer se o pedido pode ser aceito no laboratório de Informática (30 lugares), com a mesma ordem de regras da aula 6. Se puder, mostra o horário (com `horarioDoTurno`) e os lugares que sobram.
 
-**Passo 3. As três regras da reserva viram funções `logico`.** Cada regra da aula 4 vira uma pergunta de sim ou não, com nome:
+### Tabela de testes (Parte 1)
 
-```
-// no sábado (dia 6), só o turno da manhã (turno 1)
-funcao turnoPermitido(dd, tt: inteiro): logico
-inicio
-   retorne (dd <> 6) ou (tt = 1)
-fimfuncao
+| Chamada | Esperado |
+|---|---|
+| `turnoPermitido(6, 1)` | VERDADEIRO |
+| `turnoPermitido(6, 3)` | FALSO |
+| `turnoPermitido(2, 3)` | VERDADEIRO |
+| `turmaCabe(28, 30)` | VERDADEIRO |
+| `turmaCabe(30, 30)` | VERDADEIRO |
+| `turmaCabe(28, 15)` | FALSO |
+| `horarioLivre(2, 1)` | FALSO (a ADM09 está lá) |
+| `horarioLivre(2, 2)` | VERDADEIRO |
+| `horarioDoTurno(2)` | Tarde, 13h30 às 17h30 |
 
-// a turma cabe no laboratório?
-funcao turmaCabe(alunos, capacidade: inteiro): logico
-inicio
-   retorne alunos <= capacidade
-fimfuncao
-
-// o horário está livre se a célula da matriz está vazia
-funcao horarioLivre(dd, tt: inteiro): logico
-inicio
-   retorne grade[dd, tt] = ""
-fimfuncao
-```
-
-A `turnoPermitido` é a versão curta da que está na seção 7.4: "não é sábado **ou** é de manhã" dá o mesmo resultado que o `se` com dois `retorne`. Faça o teste com `(6, 1)`, `(6, 3)` e `(2, 3)`.
-
-Repare: `grade` é **global** (a `horarioLivre` enxerga); `dd` e `tt` chegam por **parâmetro**. A `turmaCabe` nem olha os vetores: recebe dois números e compara. Com as três, a reserva se lê quase como o texto da regra:
+Exemplo da saída de uma linha:
 
 ```
-se turnoPermitido(dia, turno) = falso entao
-   escreval("No sábado, só o turno da manhã.")
-senao
-   se turmaCabe(alunosTurmas[escolhida], capacidades[2]) = falso entao
-      escreval("A turma não cabe: ", alunosTurmas[escolhida], " alunos para ", capacidades[2], " lugares.")
-   senao
-      se horarioLivre(dia, turno) entao
-         grade[dia, turno] <- nomesTurmas[escolhida]
-         escreval("Reserva confirmada: ", horarioDoTurno(turno), ", ", capacidades[2] - alunosTurmas[escolhida], " lugares sobrando.")
-      senao
-         escreval("Horário ocupado pela turma ", grade[dia, turno], ".")
-      fimse
-   fimse
-fimse
+turnoPermitido(6, 3): FALSO | FALSO
 ```
 
-**Passo 4. `funcao horarioDoTurno(turno)`.** O `escolha` da aula 4 que mostrava o horário vira uma função que devolve o texto: `"Manhã, 08h às 12h"`, `"Tarde, 13h30 às 17h30"` ou `"Noite, 18h30 às 22h30"`. Ela aparece dentro do `escreval` acima.
+### Casos de teste (Parte 2)
 
-**Passo 5. `procedimento mostrarGrade`, `mostrarLaboratorios` e `mostrarTurmas`.** O laço aninhado da grade e as listas numeradas saem do `escolha` e viram procedimentos. Os contadores `x`, `y` e `k` passam a ser locais. Dentro da `mostrarGrade`, a regra do sábado também usa a função: `se turnoPermitido(x, y) = falso entao escreva("[fechado] ")`.
+| Alunos | Dia | Turno | Resultado esperado |
+|---|---|---|---|
+| 28 | 2 | 2 | Pode reservar: Tarde, 13h30 às 17h30, 2 lugares sobrando |
+| 28 | 2 | 1 | Recusada: ocupado pela ADM09 |
+| 28 | 6 | 2 | Recusada: sábado só de manhã |
+| 35 | 1 | 1 | Recusada: não cabe |
+| 0, depois 20 | 9, depois 1 | 1 | "Opção inválida" duas vezes; pode reservar, 10 lugares sobrando |
 
-**Passo 6. O programa principal fica curto.** Compare o `escolha` antes e depois:
+### Dicas (sem a resposta)
 
-```
-escolha opcao
-caso 1
-   mostrarLaboratorios
-caso 2
-   // busca por capacidade (ainda no principal; ver o desafio)
-caso 3
-   // cadastro de turma (ainda no principal; ver o desafio)
-caso 4
-   mostrarTurmas
-caso 5
-   // reserva usando lerOpcao, turnoPermitido, turmaCabe e horarioLivre
-caso 6
-   mostrarGrade
-caso 7
-   // ocupação da semana (desafio da aula 6)
-fimescolha
-```
+- A `turnoPermitido` cabe numa linha: "não é sábado **ou** é de manhã". Compare com a versão com `se` da seção 7.4: as duas dão o mesmo resultado.
+- Uma função `logico` pode ir direto no `se`: `se horarioLivre(dia, turno) entao`.
+- A chamada de uma função pode ir dentro do `escreval` (seção 7.4).
 
-**Passo 7. Testar com o mesmo roteiro do CP2.** Uma reorganização não pode mudar o comportamento: rode o roteiro do CP2 (menu inválido, listagem, busca, cadastro de turma, reserva com sábado, capacidade e conflito, grade) e compare.
+### Guardar no repositório da turma
 
-**Passo 8. Commit.** Escolha a branch antes:
+Escolha a branch antes:
 
 - O PR do CP2 **ainda está aberto**: continue na branch `<sua-pasta>/cp2`. O commit entra no mesmo PR.
 - O PR do CP2 **já teve merge**: rode `git switch main` e `git pull`, e crie a branch nova com `git switch -c <sua-pasta>/cp3`. No primeiro push dela, use `git push -u origin <sua-pasta>/cp3`.
@@ -350,8 +311,8 @@ fimescolha
 Depois, de dentro da sua pasta:
 
 ```
-git add portugol/reserva-laboratorio.alg
-git commit -m "refactor: divide o algoritmo em procedimentos e funcoes"
+git add portugol/aula07-regras-em-funcoes.alg
+git commit -m "feat: adiciona regras da reserva em funcoes"
 git push
 ```
 
@@ -375,7 +336,6 @@ Esta é a última aula de VisualG. Na aula 8, cada item desta tabela ganha um "i
 | Repetição (contada) | `para i de 1 ate n [passo p] faca ... fimpara` | 5 |
 | Vetor | `v: vetor[1..10] de inteiro` · `v[i]` | 6 |
 | Matriz | `m: vetor[1..6, 1..3] de caractere` · `m[l, c]` | 6 |
-| Arquivo | `arquivo "dados.txt"` (o `leia` lê do arquivo) | 6 |
 | Procedimento | `procedimento nome(p: tipo)` ... `fimprocedimento` | 7 |
 | Função | `funcao nome(p: tipo): tipo` ... `retorne x` ... `fimfuncao` | 7 |
 
@@ -432,19 +392,18 @@ fimalgoritmo
 4. **Ímpares de um vetor.** Usando a função `ehPar` (seção 7.4), leia 6 números num vetor e mostre quantos são **ímpares**.
 5. **Teste de mesa.** Faça o teste de mesa do algoritmo da seção 7.8 e confira rodando no VisualG.
 6. **Validação reaproveitada.** Crie `funcao lerEntre(minimo, maximo: inteiro): inteiro` (como `lerOpcao`, mas com mínimo também). Use-a para ler uma idade (0 a 120) e uma nota (0 a 10).
-7. **(Projeto) Nome do dia.** Crie `funcao nomeDoDia(dd: inteiro): caractere` que devolve "Segunda", "Terça" ... "Sábado" (use `escolha`), e use-a na `mostrarGrade` no lugar de `Dia 1`, `Dia 2`...
-8. **(Projeto) Percentual de ocupação.** Transforme o desafio da aula 6 em `funcao percentualDeOcupacao(): real` (conta os horários ocupados da grade e devolve `ocupados / 16 * 100`). O `caso 7` do menu passa a só mostrar o valor devolvido.
+7. **(Projeto) Nome do dia.** No `aula07-regras-em-funcoes.alg`, crie `funcao nomeDoDia(dd: inteiro): caractere` que devolve "Segunda", "Terça" ... "Sábado" (use `escolha`), e use-a na `mostrarGrade` no lugar de `Dia 1`, `Dia 2`...
+8. **(Projeto) Percentual de ocupação.** Transforme o desafio da aula 6 em `funcao percentualDeOcupacao(): real` (conta os horários ocupados da grade e devolve `ocupados / 16 * 100`). Teste com a grade das duas reservas fixas: o resultado é 12.5 (2 de 16).
 
 ## 7.11 Desafio para a próxima aula
 
 **O roteiro da tradução.** Na próxima aula começamos o JavaScript, e o trabalho das próximas aulas será traduzir o seu algoritmo. Para isso, em casa:
 
-1. Termine a reorganização: a **busca** (caso 2) vira um `procedimento buscarPorCapacidade`, e o **cadastro de turma** (caso 3) vira `procedimento cadastrarTurma`.
-2. No `README.md` da sua pasta (`alunos/<sua-pasta>/README.md`), crie a seção **"Partes do algoritmo"** com uma linha para **cada** procedimento e função do `.alg`, dizendo em português: o nome, se é procedimento ou função, o que recebe, o que faz e (se for função) o que devolve. Exemplo:
+1. No `README.md` da sua pasta (`alunos/<sua-pasta>/README.md`), crie a seção **"Partes do algoritmo"** com uma linha para **cada** procedimento e função do `aula07-regras-em-funcoes.alg`, dizendo em português: o nome, se é procedimento ou função, o que recebe, o que faz e (se for função) o que devolve. Exemplo:
 
    > `horarioLivre(dia, turno)` — função. Recebe o dia e o turno. Olha a célula da grade e devolve **verdadeiro** se ela está vazia (ninguém reservou).
 
-3. Commit e push na mesma branch do passo 8 da seção 7.7.
+2. Commit e push na mesma branch da seção 7.7.
 
 Esse texto vira o roteiro: a partir da aula 10, cada linha dele vira uma `function` em JavaScript.
 
@@ -456,4 +415,4 @@ Esse texto vira o roteiro: a partir da aula 10, cada linha dele vira uma `functi
 - **Parâmetros** recebem cópias dos **argumentos**, na mesma ordem;
 - A chamada de uma função vira o valor devolvido e pode aparecer em atribuições, condições e no `escreval`;
 - **Variável local** só existe dentro da sub-rotina; **global** é enxergada por todos. Contadores e auxiliares: locais;
-- No projeto: `linha`, `lerOpcao(maximo)`, `turnoPermitido(dia, turno)`, `turmaCabe(alunos, capacidade)`, `horarioLivre(dia, turno)`, `horarioDoTurno(turno)`, `mostrarGrade`, `mostrarLaboratorios`, `mostrarTurmas`.
+- No projeto: `aula07-regras-em-funcoes.alg`, com `linha`, `lerOpcao(maximo)`, `turnoPermitido(dia, turno)`, `turmaCabe(alunos, capacidade)`, `horarioLivre(dia, turno)`, `horarioDoTurno(turno)`, `limparGrade` e `mostrarGrade`, testadas com valores fixos.

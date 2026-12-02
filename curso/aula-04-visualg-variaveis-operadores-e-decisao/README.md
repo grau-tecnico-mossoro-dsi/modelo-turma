@@ -13,7 +13,7 @@
 - Guardar valores com a **atribuição** (`<-`), ler com `leia` e mostrar com `escreva`/`escreval`;
 - Usar operadores **aritméticos** (incluindo `\` e `mod`), **relacionais** e **lógicos** (`e`, `ou`, `nao`);
 - Tomar decisões com `se ... entao ... senao ... fimse` e com `escolha ... caso ... fimescolha`;
-- Programar o **cadastro de uma turma** e uma **reserva simples** do projeto.
+- Entregar a micro-entrega do projeto: o **cadastro de uma turma** e a verificação de **uma reserva**.
 
 ## 4.1 O VisualG: o pseudocódigo que roda
 
@@ -296,98 +296,52 @@ fimescolha
 
 Repare em duas coisas: dá para colocar um `se` **dentro** de um `caso`; e o `outrocaso` trata a opção que não existe. Um bom programa **sempre** pensa no que acontece quando o usuário digita algo errado.
 
-## 4.8 Projeto da disciplina: o que fazemos hoje
+## 4.8 Projeto da disciplina: a entrega de hoje
 
-O projeto sai do papel. Hoje ele faz duas coisas: **cadastra uma turma** com as regras e faz **uma reserva simples**. O arquivo completo está em [`exemplos/reserva-aula04.alg`](exemplos/reserva-aula04.alg).
+Cada aula de VisualG tem uma **micro-entrega**: um algoritmo pequeno e completo, no contexto da agenda de laboratórios, com o conteúdo da aula. Não há um programa grande no fim: cada arquivo roda sozinho.
 
-Ainda não sabemos repetir (é a aula 5). Por isso, quando um dado é inválido, o programa **avisa** e, no fim, recusa o cadastro. Para controlar isso, usamos uma variável `logico` que começa `verdadeiro` e vira `falso` em qualquer erro.
+**Hoje:** `alunos/<sua-pasta>/portugol/aula04-verificar-reserva.alg`, um programa que cadastra **uma turma** e diz se **uma reserva** pode ser aceita.
 
-**Passo 1: as variáveis.**
+### O que o programa faz
 
-```
-var
-   nomeTurma, nomeLab, nomeDoTurno: caractere
-   alunos, laboratorio, capacidade, vagas, dia, turno: inteiro
-   cadastroValido, reservaValida: logico
-```
+1. Lê o **nome da turma** e o **número de alunos**.
+2. Confere o cadastro. Para cada regra quebrada, mostra um aviso:
+   - o nome é obrigatório;
+   - a turma tem de 1 a 60 alunos.
+3. Se o cadastro foi aceito, lê o **laboratório** (1 a 5), o **dia** (1 a 6) e o **turno** (1 a 3).
+4. Confere a reserva. Para cada regra quebrada, mostra um aviso:
+   - laboratório, dia ou turno fora da faixa é inválido;
+   - a turma precisa caber no laboratório;
+   - no sábado (dia 6), só o turno da manhã (turno 1).
+5. No fim, mostra **"Reserva confirmada!"**, a turma, o laboratório, o dia, o turno com o horário e os **lugares que sobram**. Se alguma regra foi quebrada, mostra **"Reserva recusada."**
 
-**Passo 2: ler os dados da turma e conferir as regras.** A turma tem nome obrigatório e de 1 a 60 alunos.
+Ainda não sabemos repetir (é a aula 5). Por isso, um dado inválido **não** pergunta de novo: o programa avisa e recusa no fim.
 
-```
-cadastroValido <- verdadeiro
+### Dados que o programa precisa conhecer
 
-// regra: nome obrigatório
-se nomeTurma = "" entao
-   escreval("Aviso: o nome da turma é obrigatório.")
-   cadastroValido <- falso
-fimse
+| Laboratório | Nome | Capacidade |
+|---|---|---|
+| 1 | Eletrotécnica | 20 |
+| 2 | Informática | 30 |
+| 3 | Radiologia | 15 |
+| 4 | Segurança no trabalho | 25 |
+| 5 | Enfermagem | 20 |
 
-// regra: a turma tem de 1 a 60 alunos
-se (alunos < 1) ou (alunos > 60) entao
-   escreval("Aviso: o número de alunos deve ser de 1 a 60.")
-   cadastroValido <- falso
-fimse
-```
+| Turno | Texto que aparece na tela |
+|---|---|
+| 1 | Manhã, 08h às 12h |
+| 2 | Tarde, 13h30 às 17h30 |
+| 3 | Noite, 18h30 às 22h30 |
 
-O `""` (aspas sem nada dentro) é o **texto vazio**: é o que o `leia` guarda quando o usuário só aperta Enter.
+### Dicas (sem a resposta)
 
-**Passo 3: a reserva simples**, só se o cadastro foi aceito. O professor escolhe o laboratório, o dia e o turno. Os alunos **não** são digitados de novo: são os da turma que acabou de ser cadastrada. As regras de hoje: a turma cabe? (`alunos <= capacidade`); quantos lugares sobram? (`capacidade - alunos`); qual o turno e o horário? (`escolha`); é sábado à tarde ou à noite? (bloqueia).
+- Os laboratórios ainda não ficam guardados (vetores são da aula 6). Use o **`escolha`** da seção 4.7 para descobrir o nome e a capacidade a partir do número digitado. Use outro `escolha` para o texto do turno.
+- Uma variável `logico` que começa `verdadeiro` e vira `falso` em qualquer erro resolve o "aceita ou recusa no fim".
+- O `""` (aspas sem nada dentro) é o **texto vazio**: é o que o `leia` guarda quando o usuário só aperta Enter.
+- Os alunos **não** são digitados de novo na reserva: são os da turma que acabou de ser cadastrada.
+- Só confira se a turma cabe quando o laboratório existe.
 
-Os laboratórios ainda não estão guardados em lugar nenhum (vetores são da aula 6). Por enquanto, um `escolha` dá o nome e a capacidade de cada um, com os dados do `dados/laboratorios.csv`:
-
-```
-escolha laboratorio
-caso 1
-   nomeLab <- "Eletrotécnica"
-   capacidade <- 20
-caso 2
-   nomeLab <- "Informática"
-   capacidade <- 30
-// ... casos 3, 4 e 5: Radiologia (15), Segurança no trabalho (25), Enfermagem (20)
-outrocaso
-   escreval("Laboratório inválido. Escolha de 1 a 5.")
-   reservaValida <- falso
-fimescolha
-
-// regra: a turma precisa caber (só confere se o laboratório existe)
-se reservaValida entao
-   se alunos > capacidade entao
-      escreval("A turma não cabe: ", alunos, " alunos para ", capacidade, " lugares.")
-      reservaValida <- falso
-   fimse
-fimse
-
-escolha turno
-caso 1
-   nomeDoTurno <- "Manhã, 08h às 12h"
-caso 2
-   nomeDoTurno <- "Tarde, 13h30 às 17h30"
-caso 3
-   nomeDoTurno <- "Noite, 18h30 às 22h30"
-outrocaso
-   escreval("Turno inválido. Escolha de 1 a 3.")
-   reservaValida <- falso
-fimescolha
-
-// regra: no sábado (dia 6), só o turno da manhã (turno 1)
-se (dia = 6) e (turno <> 1) entao
-   escreval("No sábado, só o turno da manhã.")
-   reservaValida <- falso
-fimse
-
-se reservaValida entao
-   vagas <- capacidade - alunos
-   escreval("Reserva confirmada!")
-   escreval("Turma ", nomeTurma, " - ", nomeLab, " - dia ", dia, " - ", nomeDoTurno)
-   escreval("Lugares que sobram: ", vagas)
-senao
-   escreval("Reserva recusada.")
-fimse
-```
-
-No arquivo completo, há também a regra do dia: `(dia < 1) ou (dia > 6)` é inválido.
-
-Uma execução de exemplo:
+### Exemplo de execução
 
 ```
 === CADASTRO DE TURMA ===
@@ -409,9 +363,25 @@ Turma ADM09 - Informática - dia 3 - Noite, 18h30 às 22h30
 Lugares que sobram: 2
 ```
 
-Teste também os casos que **devem** ser recusados: a mesma turma ADM09 (28 alunos) no laboratório 3 (Radiologia, 15 lugares); e qualquer reserva no dia 6 com turno 2 ou 3.
+### Casos de teste
 
-**Passo 4: guardar no repositório da turma.** O Portugol é o começo do **CP2**, que você entrega na aula 6. Por isso, ele vai numa branch nova. No terminal, dentro do repositório da turma, traga as novidades da `main` (o seu CP1 já entrou nela com o merge) e crie a branch do CP2 (aula 3, seção 3.5):
+Rode o programa com cada linha. O resultado precisa ser o da última coluna.
+
+| Turma | Alunos | Lab | Dia | Turno | Resultado esperado |
+|---|---|---|---|---|---|
+| ADM09 | 28 | 2 | 3 | 3 | Confirmada, sobram 2 |
+| ADM09 | 28 | 3 | 1 | 1 | Recusada: não cabe (28 para 15) |
+| ADM11 | 30 | 2 | 2 | 1 | Confirmada, sobram 0 (30 cabe em 30) |
+| DSI02 | 24 | 4 | 6 | 2 | Recusada: sábado só de manhã |
+| DSI02 | 24 | 4 | 6 | 1 | Confirmada, sobram 1 |
+| *(Enter)* | 28 | — | — | — | Cadastro recusado: nome obrigatório |
+| ADM09 | 70 | — | — | — | Cadastro recusado: 1 a 60 alunos |
+| ADM09 | 28 | 9 | 1 | 1 | Recusada: laboratório inválido |
+| ADM09 | 28 | 2 | 7 | 1 | Recusada: dia inválido |
+
+### Guardar no repositório da turma
+
+As micro-entregas das aulas 4, 5 e 6 formam o **CP2**, que você entrega na aula 6. Por isso, elas vão numa branch nova. No terminal, dentro do repositório da turma, traga as novidades da `main` (o seu CP1 já entrou nela com o merge) e crie a branch do CP2 (aula 3, seção 3.5):
 
 ```
 git switch main
@@ -421,11 +391,11 @@ git switch -c <sua-pasta>/cp2
 
 Se o PR do CP1 ainda não teve merge, termine as correções que o professor pediu nele e chame o professor antes de criar a branch nova.
 
-Na sua pasta, `alunos/<sua-pasta>/`, crie a pasta `portugol` e salve o seu algoritmo como `portugol/reserva-laboratorio.alg`. Depois, de dentro da sua pasta:
+Na sua pasta, `alunos/<sua-pasta>/`, crie a pasta `portugol` e salve o algoritmo como `portugol/aula04-verificar-reserva.alg`. Depois, de dentro da sua pasta:
 
 ```
-git add portugol/reserva-laboratorio.alg
-git commit -m "feat: adiciona cadastro de turma e reserva simples em portugol"
+git add portugol/aula04-verificar-reserva.alg
+git commit -m "feat: adiciona verificacao de reserva em portugol"
 git push -u origin <sua-pasta>/cp2
 ```
 
@@ -461,7 +431,7 @@ E não esqueça de **sair da conta** do GitHub (aula 3, seção 3.6).
 
 ## 4.11 Desafio para a próxima aula
 
-**A reserva por extenso.** Acrescente ao seu `alunos/<sua-pasta>/portugol/reserva-laboratorio.alg` a mensagem com o dia e o horário da reserva **por extenso**, usando **dois** `escolha ... caso`: um para o dia e outro para o turno. Exemplos:
+**A reserva por extenso.** Acrescente ao seu `alunos/<sua-pasta>/portugol/aula04-verificar-reserva.alg` a mensagem com o dia e o horário da reserva **por extenso**, usando **dois** `escolha ... caso`: um para o dia e outro para o turno. Exemplos:
 
 ```
 Dia 2, turno 2  →  Terça, tarde: 13h30 às 17h30
@@ -481,4 +451,4 @@ Teste os 4 casos acima e mais um dia 6 com turno 3 (tem que continuar recusado).
 - `<-` guarda; `leia` recebe do teclado; `escreva` mostra; `escreval` mostra e pula linha; `valor:5:1` formata casas decimais;
 - Aritméticos: `+ - * /`, `\` (divisão inteira) e `mod` (resto); relacionais: `= <> > < >= <=`; lógicos: `e`, `ou`, `nao`;
 - `se ... entao ... senao ... fimse` para sim/não; `escolha ... caso ... outrocaso ... fimescolha` para menus;
-- No projeto: cadastro de uma turma com as regras e reserva simples (cabe? lugares que sobram, turno com horário, sábado só de manhã), salvos em `alunos/<sua-pasta>/portugol/reserva-laboratorio.alg`, na branch do CP2.
+- No projeto: `alunos/<sua-pasta>/portugol/aula04-verificar-reserva.alg`, com o cadastro de uma turma e a verificação de uma reserva (cabe? lugares que sobram, turno com horário, sábado só de manhã), na branch do CP2.

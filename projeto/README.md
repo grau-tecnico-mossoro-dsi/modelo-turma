@@ -27,7 +27,7 @@ Na sua pasta (`alunos/<sua-pasta>/`), o projeto cresce assim:
 alunos/joao-lucas/
 ├── README.md
 ├── dados/                      .csv feitos por você (aulas 3 e 4)
-├── portugol/reserva-laboratorio.alg
+├── portugol/                   aulas 4 a 7: aula04-verificar-reserva.alg … aula07-regras-em-funcoes.alg
 ├── prompt/                     index.html (copiado) + script.js (cresce até o CP5)
 ├── microprojetos/
 │   ├── estilo.css  index.html  (copiados)
@@ -87,7 +87,7 @@ Você recebe as 3 telas completas (`para-os-alunos/app/`), copia para o seu `app
 | CP | Aula | O que precisa estar pronto |
 |---|---|---|
 | CP1 | 3 | Sua pasta, README com o algoritmo, fluxograma, `laboratorios.csv` e `cursos.csv` |
-| CP2 | 6 | Portugol: menu validado, laboratórios em vetores, matriz dia × turno com conflito e capacidade |
+| CP2 | 6 | Portugol: as micro-entregas das aulas 4, 5 e 6 (verificar reserva, menu validado, laboratórios em vetores, grade dia × turno com conflito e capacidade) |
 | CP3 | 10 | JS: menu validado + CRUD de cursos em funções (arrays paralelos) |
 | CP4 | 11 | Objetos, CRUD de turmas e professores, reserva com conflito e capacidade, fila e pilha |
 | CP5 | 12 | Calendário (matriz), buscas, Map e Set, ordenações. **Regra de negócio pronta** |

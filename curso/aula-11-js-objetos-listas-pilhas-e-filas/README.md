@@ -240,51 +240,55 @@ Veja o exemplo completo em [`exemplos/fila-impressao.js`](exemplos/fila-impressa
 
 No VisualG (aula 6), você desenhou pilha e fila no quadro com um vetor e uma variável de controle. Aqui o array do JavaScript cresce e encolhe sozinho, e o `pop` e o `shift` fazem o trabalho.
 
-## 11.6 Projeto da disciplina: o que fazemos hoje (CP4)
+## 11.6 Projeto da disciplina: a entrega de hoje (CP4)
 
-Parta do seu CP3: o mesmo `alunos/joao-lucas/prompt/script.js`, agora na branch `joao-lucas/cp4` (criada a partir da `main`, depois do merge do CP3). Siga os passos. Faça um commit ao fim de cada passo que funcionar.
+**Hoje:** o mesmo `alunos/<sua-pasta>/prompt/script.js` do CP3, agora na branch `<sua-pasta>/cp4` (criada a partir da `main`, depois do merge do CP3). Os arrays paralelos viram **listas de objetos**, e o sistema ganha turmas, professores, reservas, lista de espera e desfazer. Faça um commit a cada parte que funcionar.
 
-**Passo 1. Os arrays paralelos viram listas de objetos.** Troque os arrays do CP3 por **cinco** listas. Repare que os campos `curso`, `professor`, `turma` e `laboratorio` guardam o **id**, nunca o nome:
+### Os dados iniciais
 
-```javascript
-// Laboratórios são espaços físicos: o sistema só mostra, não cadastra.
-let laboratorios = [
-    { id: 1, nome: "Eletrotécnica", capacidade: 20 },
-    { id: 2, nome: "Informática", capacidade: 30 },
-    // ... 3 Radiologia (15), 4 Segurança no trabalho (25), 5 Enfermagem (20)
-];
+Troque os arrays do CP3 por **cinco** listas de objetos com estes dados. Os nomes das listas e das propriedades são **obrigatórios**: eles voltam iguais na aula 13 (`dados.js`) e no app final.
 
-let cursos = [
-    { id: 1, sigla: "ADM", nome: "Administração" },
-    { id: 2, sigla: "BCV", nome: "BCV" },
-    // ... os 10 cursos do CP3, agora um objeto cada
-];
+**`laboratorios`** (`id`, `nome`, `capacidade`). Laboratórios são espaços físicos: o sistema só mostra, não cadastra.
 
-let turmas = [
-    { id: 1, nome: "ADM09", curso: 1, alunos: 28 },
-    { id: 6, nome: "DSI02", curso: 3, alunos: 24 },
-    // ... 10 turmas
-];
+| id | nome | capacidade |
+|---|---|---|
+| 1 | Eletrotécnica | 20 |
+| 2 | Informática | 30 |
+| 3 | Radiologia | 15 |
+| 4 | Segurança no trabalho | 25 |
+| 5 | Enfermagem | 20 |
 
-let professores = [
-    { id: 1, nome: "Carla Mendes" },
-    { id: 2, nome: "Rafael Costa" },
-    { id: 3, nome: "Juliana Alves" },
-    { id: 4, nome: "Marcos Pereira" }
-];
+**`cursos`** (`id`, `sigla`, `nome`): os 10 cursos do CP3, na mesma ordem, com `id` de 1 a 10 (1 ADM, 2 BCV, 3 DSI, 4 EIC, 5 ELP, 6 ELT, 7 ENF, 8 FLB, 9 RAD, 10 SEG).
 
-// dia 1 a 6 (segunda a sábado) · turno 1 manhã, 2 tarde, 3 noite
-let reservas = [
-    { id: 1, professor: 1, turma: 6, laboratorio: 2, dia: 3, turno: 3 },
-    { id: 2, professor: 2, turma: 1, laboratorio: 2, dia: 1, turno: 1 },
-    { id: 3, professor: 3, turma: 8, laboratorio: 5, dia: 2, turno: 2 },
-    { id: 4, professor: 4, turma: 7, laboratorio: 1, dia: 4, turno: 3 }
-];
-```
+**`turmas`** (`id`, `nome`, `curso`, `alunos`). O campo `curso` guarda o **id** do curso:
 
-Leia a reserva 1 assim: "a professora 1 (Carla) reservou para a turma 6 (DSI02) o laboratório 2 (Informática) na quarta (dia 3), à noite (turno 3)". A reserva guarda a **turma**, não o curso: o curso é descoberto pela turma (`turma.curso`). E o número de alunos fica na **turma**, não é digitado a cada reserva. Guardar cada informação **num lugar só** é a ideia de **normalização**, que você vai ver em Banco de Dados.
+| id | nome | curso | alunos |
+|---|---|---|---|
+| 1 | ADM09 | 1 | 28 |
+| 2 | ADM10 | 1 | 25 |
+| 3 | ADM11 | 1 | 30 |
+| 4 | ADM12 | 1 | 22 |
+| 5 | ADM13 | 1 | 18 |
+| 6 | DSI02 | 3 | 24 |
+| 7 | ELT03 | 6 | 20 |
+| 8 | ENF05 | 7 | 18 |
+| 9 | RAD02 | 9 | 12 |
+| 10 | SEG04 | 10 | 26 |
 
-No topo do arquivo, as constantes do horário (o app da escola só reserva **turno inteiro**, de 4 horas) e um contador de id para cada lista:
+**`professores`** (`id`, `nome`): 1 Carla Mendes, 2 Rafael Costa, 3 Juliana Alves, 4 Marcos Pereira.
+
+**`reservas`** (`id`, `professor`, `turma`, `laboratorio`, `dia`, `turno`). Dia de 1 a 6 (segunda a sábado); turno 1 manhã, 2 tarde, 3 noite:
+
+| id | professor | turma | laboratorio | dia | turno |
+|---|---|---|---|---|---|
+| 1 | 1 | 6 | 2 | 3 | 3 |
+| 2 | 2 | 1 | 2 | 1 | 1 |
+| 3 | 3 | 8 | 5 | 2 | 2 |
+| 4 | 4 | 7 | 1 | 4 | 3 |
+
+Leia a reserva 1 assim: "a professora 1 (Carla) reservou para a turma 6 (DSI02) o laboratório 2 (Informática) na quarta (dia 3), à noite (turno 3)". Os campos `curso`, `professor`, `turma` e `laboratorio` guardam o **id**, nunca o nome. A reserva guarda a **turma**, não o curso: o curso é descoberto pela turma. E o número de alunos fica na **turma**, não é digitado a cada reserva. Guardar cada informação **num lugar só** é a ideia de **normalização**, que você vai ver em Banco de Dados.
+
+No topo do arquivo ficam as constantes (o app da escola só reserva **turno inteiro**, de 4 horas), um contador de id para cada lista e as duas estruturas novas:
 
 ```javascript
 const DIAS = ["Segunda", "Terça", "Quarta", "Quinta", "Sexta", "Sábado"];
@@ -298,182 +302,96 @@ let proximoIdCurso = 11;
 let proximoIdTurma = 11;
 let proximoIdProfessor = 5;
 let proximoIdReserva = 5;
+
+let listaDeEspera = [];   // FILA
+let historico = [];       // PILHA: ids das reservas feitas
 ```
 
-As funções do CP3 passam a receber o **objeto**: `textoDoCurso(curso)` devolve `curso.sigla + " - " + curso.nome`. Para trocar um id pelo objeto, uma busca linear que serve para **qualquer** lista com `id`:
+### O que o programa faz
 
-```javascript
-function buscarPorId(lista, id) {
-    for (let i = 0; i < lista.length; i++) {
-        if (lista[i].id === id) {
-            return lista[i];
-        }
-    }
-    return null;
-}
+1. **Menu principal:** 1 Nova reserva, 2 Cancelar reserva, 3 Desfazer última reserva, 4 Ver reservas, 5 Lista de espera (o desafio 11.9), 6 Cursos, 7 Turmas, 8 Professores, 9 Laboratórios, 10 Sair. Opção inválida: "Digite apenas números." ou "Opção inválida. Escolha de 1 a 10.". Cancelar no menu vale como Sair ("Até logo!").
+2. **Submenus:** Cursos (1 Cadastrar, 2 Listar, 3 Buscar, 4 Alterar, 5 Excluir, 6 Voltar), Turmas (1 Cadastrar, 2 Listar, 3 Alterar, 4 Excluir, 5 Voltar) e Professores (1 Cadastrar, 2 Listar, 3 Buscar, 4 Alterar, 5 Excluir, 6 Voltar). No submenu, Cancelar vale como Voltar.
+3. **Escolher da lista:** toda escolha (curso, turma, professor, laboratório, dia, turno, reserva) mostra uma **lista numerada** e aceita só um número da lista. Cancelar em qualquer pergunta volta ao menu **sem gravar nada**.
+4. **Cursos:** o mesmo CRUD do CP3, agora com objetos. A sigla tem de 2 a 4 letras (a `siglaValida` do desafio da aula 10), é guardada em maiúsculas e não pode repetir. Um curso **com turmas** não pode ser excluído: "O curso ADM tem turmas e não pode ser excluído.".
+5. **Turmas:** o curso é escolhido da lista numerada. O nome é obrigatório, guardado em maiúsculas e não pode repetir ("A turma ADM09 já existe."). O número de alunos vai de 1 a 60 ("O número de alunos deve ser de 1 a 60."). No alterar, em branco mantém o valor atual, e a turma precisa continuar cabendo nos laboratórios que já reservou ("Com 35 alunos, a turma não cabe em um laboratório que ela já reservou."). Uma turma **com reserva** não pode ser excluída ("A turma DSI02 tem reservas e não pode ser excluída.").
+6. **Professores:** nome completo, com pelo menos duas palavras ("Digite o nome completo (nome e sobrenome)."). A busca é por parte do nome, como a busca de cursos. Um professor **com reserva** não pode ser excluído ("Prof. Carla Mendes tem reservas e não pode ser excluído.").
+7. **Nova reserva:** pergunta na ordem do app da escola: professor → curso → turma → laboratório → dia → turno. Depois de escolher o curso, só aparecem as turmas **daquele** curso; se ele não tem turmas: "O curso BCV não tem turmas cadastradas.". As regras, nesta ordem:
+   - a turma não cabe: "A turma não cabe: DSI02 tem 24 alunos e Radiologia tem 15 lugares.";
+   - sábado à tarde ou à noite: "No sábado, só o turno da manhã.";
+   - horário livre: grava e mostra "Reserva confirmada!" com o texto da reserva;
+   - horário ocupado (**conflito** = mesmo laboratório, mesmo dia e mesmo turno): pergunta com `confirm` "Horário ocupado. Entrar na lista de espera?". Se sim, o pedido entra no **fim** da fila: "Você é o 1º da lista de espera.".
+8. **Cancelar reserva:** lista numerada das reservas, `confirm` e remoção ("Reserva cancelada com sucesso."). Sem reservas: "Nenhuma reserva para cancelar.". Depois de cancelar, a **lista de espera** é atendida.
+9. **Lista de espera (FILA):** quando um horário fica livre, o **primeiro da fila que quer aquele horário** vira reserva: "Lista de espera: a reserva passou para Prof. Carla Mendes.". Os outros continuam esperando, na mesma ordem.
+10. **Desfazer última reserva (PILHA):** desfaz a reserva **mais recente** (com `confirm`): "Reserva desfeita.". Se a pessoa desistir no `confirm`, nada muda e a reserva continua sendo a próxima a desfazer. Se ela já tinha sido cancelada: "Essa reserva já tinha sido cancelada.". Sem nada para desfazer: "Não há reserva para desfazer.". Depois de desfazer, a lista de espera é atendida.
+11. **Ver reservas:** "RESERVAS DA SEMANA" e uma reserva por linha. Sem reservas: "Nenhuma reserva na semana.".
+
+O texto de uma reserva tem este formato:
+
+```
+Nº 1 - Quarta, Noite (18h30 às 22h30) - Informática - DSI02 - Prof. Carla Mendes
 ```
 
-É a `buscarContato` do 11.5, procurando pelo `id`. Com ela, `textoDaTurma(turma)` mostra a sigla do curso: `buscarPorId(cursos, turma.curso).sigla`.
+### Funções que o seu código precisa ter
 
-**Passo 2. `escolherCurso` vira `escolherNaLista`.** No CP3, a `escolherCurso` mostrava a lista de cursos e devolvia a posição. Agora precisamos escolher professor, curso, turma, laboratório, dia e turno. Em vez de seis funções quase iguais, uma só, com o que muda virando **parâmetro** (a aula 10 de novo):
+O nome, os parâmetros e o que a função devolve são **obrigatórios**: o CP5 (aula 12), o `regras.js` (aula 13) e o app final usam estas funções com o mesmo nome. Você pode criar outras funções de ajuda.
 
-```javascript
-// Mostra uma lista numerada e devolve a POSIÇÃO escolhida (ou -1 se cancelar).
-// É o escolherCurso do CP3, agora servindo para qualquer lista.
-function escolherNaLista(pergunta, textoDaLista, quantidade) {
-    let numero = 0;
-    let cancelou = false;
-    do {
-        let resposta = prompt(pergunta + "\n\n" + textoDaLista);
-        if (resposta === null) {
-            cancelou = true;
-        } else if (somenteDigitos(resposta.trim()) === false) {
-            alert("Digite apenas números.");
-        } else if (estaNaFaixa(Number(resposta), 1, quantidade) === false) {
-            alert("Escolha de 1 a " + quantidade + ".");
-        } else {
-            numero = Number(resposta);
-        }
-    } while (numero === 0 && cancelou === false);
-    if (cancelou === true) {
-        return -1;
-    }
-    return numero - 1;
-}
-```
+**Perguntas e buscas**
 
-Uso: `escolherNaLista("Qual curso deseja excluir?", listaDeCursos(), cursos.length)`. Cada lista ganha a sua função que **monta o texto** (`listaDeCursos`, `listaDeTurmas(lista)`, `listaDeProfessores`, `listaDeLaboratorios`, `listaDeDias`, `listaDeTurnos`). A `listaDeTurmas` recebe a lista porque, na reserva, ela mostra **só** as turmas de um curso.
+| Função | Recebe | Devolve / faz |
+|---|---|---|
+| `somenteDigitos(texto)`, `estaNaFaixa(numero, minimo, maximo)` | (iguais ao CP3) | `true` ou `false` |
+| `siglaValida(sigla)` | um texto | `true` se tem de 2 a 4 letras, sem número nem acento (desafio da aula 10) |
+| `nomeCompleto(nome)` | um texto | `true` se tem pelo menos duas palavras (`"Carla  Mendes"`, com dois espaços, também vale) |
+| `buscarPorId(lista, id)` | qualquer lista de objetos com `id` e um número | o **objeto** com aquele `id`, ou `null` |
+| `escolherNaLista(pergunta, textoDaLista, quantidade)` | a pergunta, o texto da lista numerada e o tamanho da lista | a **posição** escolhida (0 = o item 1), ou `-1` se cancelar |
 
-O CRUD de cursos continua o mesmo do CP3, agora com objetos: `cursos.push(curso)` (um `push` só), `cursos.splice(posicao, 1)` (um `splice` só) e, no alterar, `curso.sigla = sigla;`. O `siglaJaExiste(sigla, idIgnorado)` passa a ignorar pelo **id** (`0` no cadastro) e entra a `siglaValida` do desafio da aula 10.
+**Textos e listas numeradas** (só montam e devolvem texto; não mostram nada)
 
-**Passo 3. CRUD de turmas e de professores.** É o mesmo formato do CRUD de cursos:
+| Função | Devolve |
+|---|---|
+| `textoDoLaboratorio(laboratorio)` | `"Informática - 30 lugares"` |
+| `textoDoCurso(curso)` | `"ADM - Administração"` |
+| `textoDaTurma(turma)` | `"ADM09 (ADM) - 28 alunos"` |
+| `textoDoHorario(dia, turno)` | `"Quarta, Noite (18h30 às 22h30)"` |
+| `textoDaReserva(reserva)` | a linha do exemplo acima |
+| `listaDeLaboratorios()`, `listaDeCursos()`, `listaDeProfessores()`, `listaDeReservas()`, `listaDeDias()`, `listaDeTurnos()` | a lista numerada, uma linha por item: `"1. ADM - Administração"` |
+| `listaDeTurmas(lista)` | a lista numerada **da lista recebida** (na reserva, só as turmas de um curso) |
 
-- **Turma:** o curso é escolhido **da lista numerada** (`escolherNaLista("Curso da turma:", listaDeCursos(), cursos.length)`), o nome é único e guardado em maiúsculas (`turmaJaExiste(nome, idIgnorado)`, igual ao `siglaJaExiste`), e o número de alunos vai de 1 a `MAXIMO_DE_ALUNOS`:
+**Regras de cadastro e de vínculo**
 
-```javascript
-let turma = { id: proximoIdTurma, nome: nome, curso: cursos[posicaoDoCurso].id, alunos: alunos };
-turmas.push(turma);
-proximoIdTurma = proximoIdTurma + 1;
-```
+| Função | Recebe | Devolve |
+|---|---|---|
+| `siglaJaExiste(sigla, idIgnorado)` | a sigla e o id do curso que está sendo alterado (`0` no cadastro) | `true` se outro curso já tem a sigla (sem diferenciar maiúsculas) |
+| `turmaJaExiste(nome, idIgnorado)` | o nome e o id da turma alterada (`0` no cadastro) | `true` se outra turma já tem o nome |
+| `cursoTemTurma(idCurso)` | o id do curso | `true` se alguma turma é desse curso |
+| `turmaTemReserva(idTurma)` | o id da turma | `true` se alguma reserva é dessa turma |
+| `professorTemReserva(idProfessor)` | o id do professor | `true` se alguma reserva é desse professor |
+| `turmaCabeNasReservas(idTurma, alunos)` | o id da turma e o novo número de alunos | `true` se a turma cabe em **todos** os laboratórios que já reservou |
+| `turmasDoCurso(idCurso)` | o id do curso | uma **lista nova** só com as turmas desse curso |
 
-- **Professor:** nome completo, com pelo menos duas palavras. Uma nova função de pergunta:
+**Regras da reserva, fila e pilha**
 
-```javascript
-// Nome completo = pelo menos 2 palavras ("Carla Mendes")
-function nomeCompleto(nome) {
-    let partes = nome.trim().split(" ");
-    let palavras = 0;
-    for (let i = 0; i < partes.length; i++) {
-        if (partes[i] !== "") {
-            palavras = palavras + 1;
-        }
-    }
-    return palavras >= 2;
-}
-```
+| Função | Recebe | Devolve / faz |
+|---|---|---|
+| `turnoPermitido(dia, turno)` | dois números | `false` só no sábado à tarde ou à noite (a mesma regra da aula 7) |
+| `turmaCabe(turma, laboratorio)` | dois **objetos** | `true` se os alunos da turma cabem no laboratório |
+| `horarioLivre(idLaboratorio, dia, turno)` | três números | `true` se nenhuma reserva tem o mesmo laboratório, dia e turno |
+| `adicionarReserva(pedido)` | o objeto do pedido (com `id: 0`) | dá o próximo id ao pedido, grava em `reservas` e empilha o id no `historico` |
+| `atenderListaDeEspera()` | nada | passa para `reservas` o primeiro pedido da fila cujo horário está livre (com o aviso) |
+| `novaReserva()`, `cancelarReserva()`, `desfazerUltimaReserva()`, `verReservas()` | nada | as opções 1 a 4 do menu |
+| `menuCursos()`, `menuTurmas()`, `menuProfessores()`, `menuPrincipal()` | nada | os menus. A última linha do arquivo chama `menuPrincipal();` |
 
-O `split(" ")` quebra o texto nos espaços: `"Carla  Mendes"` (dois espaços) vira `["Carla", "", "Mendes"]`, por isso o laço só conta as partes que não são vazias. A `buscarProfessor()` é a busca linear por parte do nome, igual à `buscarCurso`.
+Toda reserva nova passa pela `adicionarReserva`, inclusive a que sai da lista de espera. O pedido nasce com `id: 0`: o id de verdade só é dado quando ele vira reserva.
 
-As leituras de texto continuam **no formato do CP3** (`do...while` + `cancelou`), uma cópia para cada pergunta. Sim, vai ficar repetido. Guarde a sensação: ela abre a aula 12.
+### Dicas (sem a resposta)
 
-**Passo 4. Exclusão bloqueada: o vínculo.** Um curso com turmas não pode sumir: as turmas ficariam apontando para um id que não existe. O mesmo vale para turma com reserva e professor com reserva. Cada regra é uma função de pergunta com busca linear:
-
-```javascript
-function cursoTemTurma(idCurso) {
-    for (let i = 0; i < turmas.length; i++) {
-        if (turmas[i].curso === idCurso) {
-            return true;
-        }
-    }
-    return false;
-}
-```
-
-```javascript
-// Regra: curso com turma não pode ser excluído
-function excluirCurso() {
-    let posicao = escolherNaLista("Qual curso deseja excluir?", listaDeCursos(), cursos.length);
-    if (posicao === -1) {
-        return;
-    }
-    let curso = cursos[posicao];
-    if (cursoTemTurma(curso.id)) {
-        alert("O curso " + curso.sigla + " tem turmas e não pode ser excluído.");
-        return;
-    }
-    if (confirm("Excluir " + textoDoCurso(curso) + "?")) {
-        cursos.splice(posicao, 1);
-        alert("Curso excluído com sucesso.");
-    }
-}
-```
-
-`turmaTemReserva(idTurma)` e `professorTemReserva(idProfessor)` têm o mesmo formato, percorrendo as `reservas`. No Banco de Dados, isso se chama **chave estrangeira**, e o próprio banco confere; aqui fazemos à mão. Mais uma regra no alterar turma: com o novo número de alunos, a turma precisa continuar cabendo nos laboratórios que já reservou (`turmaCabeNasReservas`).
-
-**Passo 5. Nova reserva: professor → curso → turma → laboratório → dia → turno.** É a ordem do formulário do app da escola. Depois de escolher o curso, só aparecem as turmas **daquele** curso:
-
-```javascript
-function turmasDoCurso(idCurso) {
-    let encontradas = [];
-    for (let i = 0; i < turmas.length; i++) {
-        if (turmas[i].curso === idCurso) {
-            encontradas.push(turmas[i]);
-        }
-    }
-    return encontradas;
-}
-```
-
-Repare: ela devolve uma **lista nova** com as turmas encontradas. É o padrão "filtrar": percorre e faz `push` das que servem. Depois, três regras, cada uma numa função de pergunta pequena:
-
-```javascript
-// No sábado, só o turno da manhã
-function turnoPermitido(dia, turno) {
-    return dia !== SABADO || turno === MANHA;
-}
-
-function turmaCabe(turma, laboratorio) {
-    return turma.alunos <= laboratorio.capacidade;
-}
-
-// Livre = nenhuma reserva do mesmo laboratório, no mesmo dia e turno
-function horarioLivre(idLaboratorio, dia, turno) {
-    for (let i = 0; i < reservas.length; i++) {
-        let reserva = reservas[i];
-        if (reserva.laboratorio === idLaboratorio && reserva.dia === dia && reserva.turno === turno) {
-            return false;
-        }
-    }
-    return true;
-}
-```
-
-**Conflito** = mesmo laboratório, mesmo dia e mesmo turno. Outro laboratório no mesmo horário pode; o mesmo laboratório em outro turno também. O arquivo [`exemplos/conflito-de-horario.js`](exemplos/conflito-de-horario.js) roda casos de teste das três funções; rode-o antes de usar no projeto.
-
-A `novaReserva()` faz as seis escolhas com `escolherNaLista` (cada uma seguida de `if (posicao === -1) { return; }`), recusa se a turma não cabe ("A turma não cabe: ADM09 tem 28 alunos e Eletrotécnica tem 20 lugares.") ou se for sábado à tarde ou à noite ("No sábado, só o turno da manhã."). Depois, monta o objeto `pedido` e decide:
-
-```javascript
-let pedido = {
-    id: 0,
-    professor: professores[posicaoDoProfessor].id,
-    turma: turma.id,
-    laboratorio: laboratorio.id,
-    dia: dia,
-    turno: turno
-};
-
-if (horarioLivre(laboratorio.id, dia, turno)) {
-    adicionarReserva(pedido);
-    alert("Reserva confirmada!\n\n" + textoDaReserva(pedido));
-} else if (confirm("Horário ocupado. Entrar na lista de espera?")) {
-    listaDeEspera.push(pedido);   // FILA: entra no fim
-    alert("Você é o " + listaDeEspera.length + "º da lista de espera.");
-}
-```
-
-O `id: 0` é provisório: o id de verdade só é dado quando o pedido vira reserva.
-
-**Passo 6. Lista de espera (FILA).** Quando uma reserva é cancelada, o **primeiro da fila** que quer aquele horário assume. Repare num detalhe: a nossa fila guarda pedidos de **vários** laboratórios e horários. Por isso não usamos `shift` direto (ele tiraria o primeiro da fila, mesmo que ele queira outro horário). Percorremos a fila **do começo para o fim** e o primeiro que couber sai com `splice`. A ordem de chegada continua sendo respeitada:
+- `buscarPorId` é a `buscarContato` do 11.5, comparando o `id` em vez do nome.
+- `escolherNaLista` é o `escolherCurso` do CP3. O que mudava de uma escolha para a outra vira parâmetro (aula 10).
+- `turmasDoCurso` é o padrão "filtrar": começa com uma lista vazia e faz `push` das turmas que servem.
+- `turnoPermitido` cabe numa linha, como na aula 7: "não é sábado **ou** é de manhã".
+- Para ler uma reserva em texto, troque cada id pelo objeto com `buscarPorId` (11.4: `buscarPorId(turmas, reserva.turma).nome`).
+- Na `nomeCompleto`, o `split(" ")` quebra o texto nos espaços: `"Carla  Mendes"` vira `["Carla", "", "Mendes"]`. Conte só as partes que não são vazias.
+- A fila guarda pedidos de **vários** horários. Por isso, o `shift` não serve: percorra a fila do começo e tire com `splice` o primeiro pedido que couber. A ordem de chegada continua valendo:
 
 ```
    fila: [ Rafael: Informática, seg, manhã | Juliana: Enfermagem, ter, tarde | Carla: Informática, seg, manhã ]
@@ -481,37 +399,63 @@ O `id: 0` é provisório: o id de verdade só é dado quando o pedido vira reser
    percorre: Rafael cabe? SIM → sai da fila e vira reserva (Carla continua esperando)
 ```
 
-```javascript
-// Depois de um cancelamento, o PRIMEIRO da fila com o horário livre assume.
-function atenderListaDeEspera() {
-    for (let i = 0; i < listaDeEspera.length; i++) {
-        let pedido = listaDeEspera[i];
-        if (horarioLivre(pedido.laboratorio, pedido.dia, pedido.turno)) {
-            listaDeEspera.splice(i, 1);
-            adicionarReserva(pedido);
-            alert("Lista de espera: a reserva passou para Prof. " + buscarPorId(professores, pedido.professor).nome + ".");
-            return;
-        }
-    }
-}
+- O `historico` guarda **ids**. Desfazer é um `pop`; se a pessoa desistir no `confirm`, devolva o id ao topo com `push`.
+- As leituras de texto continuam **no formato do CP3** (`do...while` + `cancelou`), uma cópia para cada pergunta. Sim, vai ficar repetido. Guarde a sensação: ela abre a aula 12.
+
+### Exemplo de execução
+
+Uma reserva que entra na lista de espera e depois assume o horário (cada linha é um `prompt`, `confirm` ou `alert`):
+
+```
+Menu → 1 (Nova reserva)
+Professor:     1. Carla Mendes ... 4. Marcos Pereira        → 1
+Curso:         1. ADM - Administração ... 10. SEG - ...      → 3
+Turma:         1. DSI02 (DSI) - 24 alunos                   → 1
+Laboratório:   1. Eletrotécnica - 20 lugares ...            → 2
+Dia:           1. Segunda ... 6. Sábado                     → 3
+Turno:         1. Manhã (08h às 12h) ... 3. Noite (...)     → 3
+confirm: Horário ocupado. Entrar na lista de espera?        → OK
+alert:   Você é o 1º da lista de espera.
+
+Menu → 2 (Cancelar reserva)
+Qual reserva deseja cancelar?
+  1. Nº 1 - Quarta, Noite (18h30 às 22h30) - Informática - DSI02 - Prof. Carla Mendes
+  2. Nº 2 - Segunda, Manhã (08h às 12h) - Informática - ADM09 - Prof. Rafael Costa
+  ...                                                       → 1
+confirm: Cancelar esta reserva? (Nº 1 ...)                  → OK
+alert:   Reserva cancelada com sucesso.
+alert:   Lista de espera: a reserva passou para Prof. Carla Mendes.
+
+Menu → 4 (Ver reservas): a reserva Nº 1 sumiu e apareceu a Nº 5, da Carla, na quarta à noite.
 ```
 
-A `cancelarReserva()` remove a reserva escolhida (lista numerada + `confirm` + `splice`) e chama `atenderListaDeEspera()`.
+### Casos de teste
 
-**Passo 7. Desfazer a última reserva (PILHA).** Toda reserva confirmada passa por `adicionarReserva`, que empilha o id dela no `historico`:
+Comece **cada linha** com os dados iniciais (recarregue a página com F5).
 
-```javascript
-function adicionarReserva(pedido) {
-    pedido.id = proximoIdReserva;
-    proximoIdReserva = proximoIdReserva + 1;
-    reservas.push(pedido);
-    historico.push(pedido.id);   // PILHA: guarda a última reserva feita
-}
-```
+| Ação | Resultado esperado |
+|---|---|
+| Menu: `abc`, depois `11` | "Digite apenas números."; "Opção inválida. Escolha de 1 a 10." |
+| Desfazer última reserva, logo no início | "Não há reserva para desfazer." |
+| Cursos → Excluir → 1 (ADM) | "O curso ADM tem turmas e não pode ser excluído." |
+| Cursos → Excluir → 2 (BCV) → OK | "Curso excluído com sucesso." (o BCV não tem turmas) |
+| Turmas → Cadastrar → curso 1 → nome `adm09` | "A turma ADM09 já existe." e pergunta de novo |
+| ... nome `adm14` → alunos `70`, depois `20` | "O número de alunos deve ser de 1 a 60."; "Turma cadastrada: ADM14 (ADM) - 20 alunos" |
+| Turmas → Excluir → 6 (DSI02) | "A turma DSI02 tem reservas e não pode ser excluída." |
+| Turmas → Alterar → 6 (DSI02) → nome em branco → alunos `35` | "Com 35 alunos, a turma não cabe em um laboratório que ela já reservou." |
+| Professores → Cadastrar → `Ana`, depois `Ana Souza` | "Digite o nome completo (nome e sobrenome)."; "Professor cadastrado: Ana Souza" |
+| Professores → Excluir → 1 (Carla) | "Prof. Carla Mendes tem reservas e não pode ser excluído." |
+| Nova reserva → curso 2 (BCV) | "O curso BCV não tem turmas cadastradas." |
+| Nova reserva → Juliana, DSI, DSI02, Radiologia | "A turma não cabe: DSI02 tem 24 alunos e Radiologia tem 15 lugares." |
+| Nova reserva → Marcos, ELT, ELT03, Eletrotécnica, Sábado, Noite | "No sábado, só o turno da manhã." |
+| Nova reserva → Rafael, ADM, ADM10, Informática, Terça, Manhã | "Reserva confirmada!" + "Nº 5 - Terça, Manhã (08h às 12h) - Informática - ADM10 - Prof. Rafael Costa" |
+| ... depois Desfazer → OK; Desfazer de novo | "Reserva desfeita."; "Não há reserva para desfazer." |
+| Nova reserva igual à do exemplo de execução, depois cancelar a Nº 1 | O pedido sai da fila e vira a reserva Nº 5 |
+| Nova reserva → Cancelar na pergunta da turma | Volta ao menu; Ver reservas continua com 4 |
 
-A `desfazerUltimaReserva()` faz `historico.pop()`, procura a reserva com esse id e a remove (com `confirm`). Se a pessoa desistir, o id volta para o topo com `push`. Se a reserva já tinha sido cancelada, avisa "Essa reserva já tinha sido cancelada.". Depois de desfazer, chama `atenderListaDeEspera()`, porque um horário ficou livre.
+### Guardar no repositório da turma
 
-**Passo 8. Menus.** O menu principal ganha: 1 Nova reserva, 2 Cancelar reserva, 3 Desfazer última reserva, 4 Ver reservas, 5 Lista de espera, 6 Cursos, 7 Turmas, 8 Professores, 9 Laboratórios, 10 Sair. Cursos, turmas e professores têm cada um o seu submenu (`menuCursos`, `menuTurmas`, `menuProfessores`), todos no formato do CP3 (laço do menu + bloco de leitura dentro); no submenu, Cancelar vale como "Voltar". Teste tudo e faça o commit do CP4, de dentro de `alunos/joao-lucas/`:
+Faça um commit a cada parte que funcionar (dados, cursos, turmas, professores, reserva, fila, pilha). No fim, de dentro de `alunos/<sua-pasta>/`:
 
 ```bash
 git add .
@@ -519,12 +463,12 @@ git commit -m "feat: adiciona turmas, professores, reservas, fila e pilha (CP4)"
 git push
 ```
 
-Agora, abra o Pull Request da branch `joao-lucas/cp4` para a `main` e confira o check do Action (só a sua pasta, `node --check` nos `.js`, nenhum arquivo indevido). O professor revisa e comenta no PR; você corrige na mesma branch e faz push de novo, e o professor faz o merge. Depois do merge, comece o CP5:
+Agora, abra o Pull Request da branch `<sua-pasta>/cp4` para a `main` e confira o check do Action (só a sua pasta, `node --check` nos `.js`, nenhum arquivo indevido). O professor revisa e comenta no PR; você corrige na mesma branch e faz push de novo, e o professor faz o merge. Depois do merge, comece o CP5:
 
 ```bash
 git switch main
 git pull
-git switch -c joao-lucas/cp5
+git switch -c <sua-pasta>/cp5
 ```
 
 **Para pensar até a próxima aula:** conte quantos blocos de leitura (`do...while` que pergunta e valida) o seu CP4 tem. No CP4 de referência são **16**. Compare-os: o que muda de um para o outro? Guarde a resposta: ela abre a aula 12.
@@ -555,7 +499,7 @@ git switch -c joao-lucas/cp5
 3. **Lista de contatos.** Com um array de objetos `{ nome, telefone }`, faça as funções `listarContatos()`, `buscarContato(nome)` (devolve o objeto ou `null`) e `removerContato(nome)` (busca a posição e usa `splice`).
 4. **Pilha de pratos.** Simule com `push` e `pop`: empilhe "azul", "verde", "vermelho"; tire dois; empilhe "branco". Antes de rodar, escreva no caderno qual prato está no topo no final. Depois confira.
 5. **Fila do banco.** Faça um menu com `prompt`: 1 Chegou cliente (lê o nome, `push`), 2 Chamar próximo (`shift`, mostra o nome), 3 Ver fila (lista numerada), 4 Sair. Trate a fila vazia.
-6. **(Projeto) Teste de mesa das regras.** Com as reservas iniciais do passo 1, diga, **sem rodar**, o que acontece com cada pedido: (a) ADM10 (25 alunos) na Informática, segunda, manhã; (b) ADM10 na Informática, segunda, tarde; (c) ADM09 (28) na Segurança no trabalho (25), terça, manhã; (d) RAD02 (12) na Radiologia, sábado, noite; (e) ENF05 (18) na Eletrotécnica, quinta, manhã. Depois confira no sistema.
+6. **(Projeto) Teste de mesa das regras.** Com os dados iniciais do 11.6, diga, **sem rodar**, o que acontece com cada pedido: (a) ADM10 (25 alunos) na Informática, segunda, manhã; (b) ADM10 na Informática, segunda, tarde; (c) ADM09 (28) na Segurança no trabalho (25), terça, manhã; (d) RAD02 (12) na Radiologia, sábado, noite; (e) ENF05 (18) na Eletrotécnica, quinta, manhã. Depois confira no sistema.
 7. **(Projeto) Turmas por curso.** Na listagem de cursos, mostre quantas turmas cada curso tem: "1. ADM - Administração (5 turmas)". Use `turmasDoCurso(curso.id).length`.
 
 ## 11.9 Desafio para a próxima aula

@@ -38,7 +38,9 @@ Neste curso, o HTML vem **pronto**. Você só escreve o `script.js`. No reposit�
 alunos/joao-lucas/
 ├── README.md
 ├── portugol/
-│   └── reserva-laboratorio.alg
+│   ├── aula04-verificar-reserva.alg
+│   ├── ...
+│   └── aula07-regras-em-funcoes.alg
 ├── prompt/
 │   ├── index.html  ← entregue pronto (a "casca" da página)
 │   └── script.js   ← o SEU código
@@ -326,13 +328,17 @@ console.log(`Professora ${nome}, ${alunos} alunos`);             // com template
 
 As duas linhas mostram a mesma coisa. Neste curso, **os exemplos usam `+`** (fica mais parecido com o `escreval` do Portugol), mas você pode usar template string se preferir. A crase fica, em geral, na tecla ao lado do 1 ou junto do acento agudo (depende do teclado).
 
-## 8.10 Projeto da disciplina: o que fazemos hoje
+## 8.10 Projeto da disciplina: a entrega de hoje
 
-Hoje o projeto ganha a primeira versão em JavaScript: o cadastro de **uma turma** e a reserva simples da **aula 4**, lado a lado com o Portugol. A referência está em [`exemplos/projeto/`](exemplos/projeto/).
+Hoje o projeto ganha a primeira versão em JavaScript. A ideia é a mesma da micro-entrega da aula 4: o cadastro de **uma turma** e uma reserva simples. A reserva de hoje é sempre no laboratório de **Informática** (30 lugares).
 
-> Ainda **não** usamos `if` (aula 9): as regras aparecem como `true` ou `false`. Hoje o JS **calcula e mostra**; amanhã ele **decide**.
+**Hoje:** `alunos/joao-lucas/prompt/script.js`, um arquivo novo. Ele cresce a cada aula, até a aula 12.
 
-**Passo 1. Copiar o `index.html` pronto** para a sua pasta. Primeiro, confira se está na branch do CP3 (`git branch` mostra a branch atual com `*`). Se ainda não criou, crie agora:
+> Ainda **não** usamos `if` (aula 9): as regras aparecem como `true` ou `false`. Hoje o JS **calcula e mostra**; na aula 9 ele **decide**.
+
+### Preparar a pasta
+
+Primeiro, confira se está na branch do CP3 (`git branch` mostra a branch atual com `*`). Se ainda não criou, crie agora:
 
 ```
 git switch main
@@ -348,89 +354,105 @@ cp -r ../../projeto/para-os-alunos/prompt .
 
 Dentro de `alunos/joao-lucas/prompt/`, crie um `script.js` vazio ao lado do `index.html`. Abra com o Live Server e o console (F12).
 
-**Passo 2. Constantes.** No topo do `script.js`:
+### O que o programa faz
 
-```javascript
-const MAXIMO_DE_ALUNOS = 60;
-const SABADO = 6;
-const MANHA = 1;
+1. Lê o **nome da turma** e o **número de alunos**. O número passa pelo `Number()`.
+2. Calcula as duas regras do cadastro, como `true` ou `false`:
+   - o nome não está vazio;
+   - a turma tem de 1 a 60 alunos.
+3. Mostra no **console** o nome, os alunos, o **tipo** dos alunos (`typeof`) e as duas regras.
+4. Lê o **dia** (1 a 6) e o **turno** (1 a 3).
+5. Calcula, sempre para o laboratório de Informática:
+   - se a turma cabe;
+   - quantos lugares sobram;
+   - a ocupação, em percentual;
+   - se o turno é permitido (no sábado, só de manhã).
+6. Pergunta com `confirm` se o usuário confirma a reserva.
+7. Mostra um `alert` com o resumo, no formato do exemplo de execução.
 
-// O laboratório é um espaço físico: não é digitado, já vem pronto.
-const NOME_DO_LABORATORIO = "Informática";
-const CAPACIDADE_DO_LABORATORIO = 30;
+### Constantes e variáveis que o código precisa ter
+
+Os nomes são **obrigatórios**: os exercícios, o desafio e as próximas aulas usam esses nomes.
+
+| Nome | O que guarda |
+|---|---|
+| `MAXIMO_DE_ALUNOS` | constante: `60` |
+| `SABADO` | constante: `6` |
+| `MANHA` | constante: `1` |
+| `NOME_DO_LABORATORIO` | constante: `"Informática"` |
+| `CAPACIDADE_DO_LABORATORIO` | constante: `30` |
+| `nomeDaTurma` | o nome digitado (texto) |
+| `alunos` | os alunos digitados, já convertidos em número |
+| `dia` e `turno` | o dia e o turno digitados (números) |
+| `turmaCabe` | `true` se os alunos cabem no laboratório |
+| `lugaresQueSobram` | a capacidade menos os alunos |
+| `ocupacao` | os alunos divididos pela capacidade, vezes 100 (sem arredondar) |
+| `turnoPermitido` | `false` só no sábado à tarde ou à noite |
+| `confirmou` | a resposta do `confirm` |
+
+O laboratório é um espaço físico: ninguém digita o laboratório. Por isso ele é constante.
+
+### Dicas (sem a resposta)
+
+- Leitura de número: `Number(prompt(...))` (seção 8.7).
+- As regras são comparações com operadores lógicos (seção 8.8). Use as constantes, não os números soltos.
+- A regra do sábado é a mesma da `turnoPermitido` da aula 7: "não é sábado **ou** é de manhã". Teste: dia `6` e turno `1` → `true`; dia `6` e turno `3` → `false`; dia `2` e turno `3` → `true`.
+- A ocupação no resumo tem 1 casa decimal: `toFixed(1)` (seção 8.9).
+- Dentro do texto do `alert`, `"\n"` pula uma linha.
+- O resumo ainda mostra "Dia 3, turno 2". Para mostrar "Quarta, tarde", o programa precisa **decidir** qual texto usar: é o `switch` da aula 9.
+
+### Exemplo de execução
+
+```
+prompt   Nome da turma (ex.: ADM09):                                   ADM09
+prompt   Número de alunos (1 a 60):                                    28
+prompt   Dia: 1 Seg | 2 Ter | 3 Qua | 4 Qui | 5 Sex | 6 Sáb            3
+prompt   Turno: 1 Manhã (08h-12h) | 2 Tarde (13h30-17h30) | 3 Noite (18h30-22h30)    2
+confirm  Confirmar a reserva da turma ADM09 no laboratório de Informática?            OK
 ```
 
-Como no `.alg`, a reserva de hoje é sempre no laboratório de **Informática** (30 lugares). Laboratório não tem cadastro: por isso ele virou constante.
-
-**Passo 3. Cadastro de uma turma, lado a lado:**
+No console:
 
 ```
- PORTUGOL (aula 4)                         JAVASCRIPT (hoje)
- escreval("Nome da turma:")                let nomeDaTurma = prompt("Nome da turma (ex.: ADM09):");
- leia(nomeTurma)
- escreval("Número de alunos (1 a 60):")    let alunos = Number(prompt("Número de alunos (1 a 60):"));
- leia(alunos)
- se nomeTurma = "" entao ...               let nomeValido = nomeDaTurma !== "";
- se (alunos >= 1) e                        let alunosValido = alunos >= 1 && alunos <= MAXIMO_DE_ALUNOS;
-    (alunos <= 60) entao ...
+Turma: ADM09 | nome válido? true
+Alunos: 28 | tipo: number | válido? true
 ```
 
-```javascript
-let nomeDaTurma = prompt("Nome da turma (ex.: ADM09):");
-let alunos = Number(prompt("Número de alunos (1 a " + MAXIMO_DE_ALUNOS + "):"));
-
-let nomeValido = nomeDaTurma !== "";
-let alunosValido = alunos >= 1 && alunos <= MAXIMO_DE_ALUNOS;
-
-console.log("Turma:", nomeDaTurma, "| nome válido?", nomeValido);
-console.log("Alunos:", alunos, "| tipo:", typeof alunos, "| válido?", alunosValido);
-```
-
-**Passo 4. Reserva simples.** A turma cabe? Quantos lugares sobram? Que percentual do laboratório a turma ocupa? O turno é permitido (sábado só de manhã)?
+O `alert` do fim:
 
 ```
- PORTUGOL (aula 4)                         JAVASCRIPT (hoje)
- leia(dia)                                 let dia = Number(prompt("Dia: 1 Seg ... 6 Sáb"));
- cabe <- alunos <= capacidade              let turmaCabe = alunos <= CAPACIDADE_DO_LABORATORIO;
- sobram <- capacidade - alunos             let lugaresQueSobram = CAPACIDADE_DO_LABORATORIO - alunos;
- se (dia = 6) e (turno <> 1) entao ...     let turnoPermitido = dia !== SABADO || turno === MANHA;
+RESUMO DA RESERVA
+
+Laboratório: Informática (30 lugares)
+Turma: ADM09 (28 alunos)
+Dia 3, turno 2
+Turno permitido? true
+A turma cabe? true
+Lugares que sobram: 2
+Ocupação: 93.3%
+Confirmada? true
 ```
 
-```javascript
-let dia = Number(prompt("Dia: 1 Seg | 2 Ter | 3 Qua | 4 Qui | 5 Sex | 6 Sáb"));
-let turno = Number(prompt("Turno: 1 Manhã (08h-12h) | 2 Tarde (13h30-17h30) | 3 Noite (18h30-22h30)"));
+### Casos de teste
 
-let turmaCabe = alunos <= CAPACIDADE_DO_LABORATORIO;
-let lugaresQueSobram = CAPACIDADE_DO_LABORATORIO - alunos;
-let ocupacao = alunos / CAPACIDADE_DO_LABORATORIO * 100;
-let turnoPermitido = dia !== SABADO || turno === MANHA;
+Rode o programa com cada linha. O resultado precisa ser o da última coluna.
 
-let confirmou = confirm("Confirmar a reserva da turma " + nomeDaTurma + " no laboratório de " + NOME_DO_LABORATORIO + "?");
-```
+| Turma | Alunos | Dia | Turno | `confirm` | Resultado esperado |
+|---|---|---|---|---|---|
+| ADM09 | 28 | 3 | 2 | OK | Cabe `true`, sobram 2, ocupação 93.3%, turno permitido `true`, confirmada `true` |
+| ADM11 | 30 | 2 | 1 | OK | Cabe `true`, sobram 0, ocupação 100.0% |
+| DSI02 | 24 | 6 | 1 | OK | Turno permitido `true`, sobram 6, ocupação 80.0% |
+| DSI02 | 24 | 6 | 3 | Cancelar | Turno permitido `false`, confirmada `false` |
+| ADM09 | 35 | 1 | 1 | OK | Cabe `false`, sobram -5, ocupação 116.7% |
+| *(Enter)* | 28 | 1 | 1 | OK | No console: nome válido? `false` |
+| ADM09 | 70 | 1 | 1 | OK | No console: alunos válido? `false` |
+| ADM09 | trinta | 1 | 1 | OK | No console: alunos `NaN`, tipo `number`, válido? `false` |
 
-Repare na regra do sábado: no Portugol era "**bloqueia** se `(dia = 6) e (turno <> 1)`". Aqui perguntamos o contrário, "o turno é **permitido**?": não é sábado **ou** é de manhã. É a mesma regra da função `turnoPermitido` da aula 7. Faça o teste: dia `6` e turno `1` → `true`; dia `6` e turno `3` → `false`; dia `2` e turno `3` → `true`.
+Depois, teste o bug de propósito. Tire o `Number()` dos alunos e digite `24`. Os lugares que sobram continuam certos (o `-` converte). Agora digite `CAPACIDADE_DO_LABORATORIO + alunos` no console: aparece `"3024"`. Por fim, devolva o `Number()`.
 
-**Passo 5. Mostrar o resumo** com `alert`, montando o texto com `+` e `"\n"` (quebra de linha dentro do texto):
+### Guardar no repositório da turma
 
-```javascript
-alert(
-    "RESUMO DA RESERVA\n\n" +
-    "Laboratório: " + NOME_DO_LABORATORIO + " (" + CAPACIDADE_DO_LABORATORIO + " lugares)\n" +
-    "Turma: " + nomeDaTurma + " (" + alunos + " alunos)\n" +
-    "Dia " + dia + ", turno " + turno + "\n" +
-    "Turno permitido? " + turnoPermitido + "\n" +
-    "A turma cabe? " + turmaCabe + "\n" +
-    "Lugares que sobram: " + lugaresQueSobram + "\n" +
-    "Ocupação: " + ocupacao.toFixed(1) + "%\n" +
-    "Confirmada? " + confirmou
-);
-```
-
-Por enquanto o resumo mostra "Dia 3, turno 2". Mostrar "Quarta, tarde (13h30 às 17h30)" precisa **decidir** qual texto usar: é o `switch` da aula 9.
-
-**Passo 6. Testar o bug de propósito.** Tire o `Number()` dos alunos e digite `24`: os lugares que sobram continuam certos (`-` converte), mas tente `CAPACIDADE_DO_LABORATORIO + alunos` no console (`"3024"`). Depois devolva o `Number()`. Teste também uma turma de `35` alunos: a turma cabe? Quantos lugares sobram?
-
-**Passo 7. Commit.**
+De dentro de `alunos/joao-lucas/`:
 
 ```
 git add prompt/

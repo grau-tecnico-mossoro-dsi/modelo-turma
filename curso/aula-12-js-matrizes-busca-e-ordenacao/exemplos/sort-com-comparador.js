@@ -33,20 +33,20 @@ for (let i = 0; i < alunos.length; i++) {
     console.log((i + 1) + "º " + alunos[i].nome + " - " + alunos[i].nota);
 }
 
-// Dois critérios: primeiro o dia; no mesmo dia, o turno
-// (dia 1 = segunda ... 6 = sábado; turno 1 = manhã, 2 = tarde, 3 = noite)
-let aulas = [
-    { turma: "DSI02", dia: 3, turno: 3 },
-    { turma: "ADM09", dia: 1, turno: 2 },
-    { turma: "ENF05", dia: 3, turno: 1 },
-    { turma: "ADM10", dia: 1, turno: 1 }
+// Dois critérios: primeiro o dia da devolução; no mesmo dia, a hora
+// (exemplo da biblioteca da escola)
+let devolucoes = [
+    { titulo: "Vidas Secas", dia: 3, hora: 15 },
+    { titulo: "Dom Casmurro", dia: 1, hora: 14 },
+    { titulo: "Iracema", dia: 3, hora: 9 },
+    { titulo: "O Cortiço", dia: 1, hora: 8 }
 ];
-aulas.sort(function (a, b) {
+devolucoes.sort(function (a, b) {
     if (a.dia !== b.dia) {
         return a.dia - b.dia;
     }
-    return a.turno - b.turno;
+    return a.hora - b.hora;
 });
-for (let i = 0; i < aulas.length; i++) {
-    console.log("dia " + aulas[i].dia + ", turno " + aulas[i].turno + ": " + aulas[i].turma);
+for (let i = 0; i < devolucoes.length; i++) {
+    console.log("dia " + devolucoes[i].dia + ", " + devolucoes[i].hora + "h: " + devolucoes[i].titulo);
 }

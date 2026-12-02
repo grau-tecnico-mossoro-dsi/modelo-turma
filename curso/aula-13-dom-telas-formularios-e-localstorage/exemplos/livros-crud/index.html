@@ -1,0 +1,39 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Livros da biblioteca</title>
+    <script src="livros.js" defer></script>
+</head>
+<body>
+    <h1>Livros da biblioteca</h1>
+
+    <h2>Cadastrar</h2>
+    <form id="form-livro">
+        <p><label for="livro-titulo">Título</label> <input id="livro-titulo"></p>
+        <p><label for="livro-autor">Autor</label> <input id="livro-autor"></p>
+        <p><label for="livro-exemplares">Exemplares (1 a 20)</label> <input id="livro-exemplares"></p>
+        <button type="submit">Cadastrar livro</button>
+    </form>
+
+    <h2>Alterar ou excluir</h2>
+    <p><label for="livro-escolhido">Livro</label> <select id="livro-escolhido"></select></p>
+    <p><label for="livro-novo-titulo">Novo título</label> <input id="livro-novo-titulo"></p>
+    <p><label for="livro-novos-exemplares">Novos exemplares</label> <input id="livro-novos-exemplares"></p>
+    <p>
+        <button type="button" id="btn-alterar-livro">Alterar</button>
+        <button type="button" id="btn-excluir-livro">Excluir</button>
+    </p>
+
+    <h2>Buscar</h2>
+    <p>
+        <label for="livro-busca">Título ou autor (parte)</label> <input id="livro-busca">
+        <button type="button" id="btn-buscar-livro">Buscar</button>
+        <button type="button" id="btn-todos-livros">Mostrar todos</button>
+    </p>
+
+    <p id="msg-livros" role="status"></p>
+    <pre id="lista-livros"></pre>
+</body>
+</html>

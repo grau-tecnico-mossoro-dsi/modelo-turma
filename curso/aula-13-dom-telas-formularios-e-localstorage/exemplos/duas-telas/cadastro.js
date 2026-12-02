@@ -1,6 +1,6 @@
 // AULA 13 — cadastro.js: só a tela de cadastro.
-// Os dados (alunos) e o salvarDados() vêm do dados.js;
-// notaValida() e textoDoAluno() vêm do regras.js.
+// Os dados (livros) e o salvarDados() vêm do dados.js;
+// exemplaresValidos() e textoDoLivro() vêm do regras.js.
 
 function mostrarMensagem(texto) {
     document.querySelector("#mensagem").textContent = texto;
@@ -9,24 +9,24 @@ function mostrarMensagem(texto) {
 function cadastrar(evento) {
     evento.preventDefault();
 
-    let nome = document.querySelector("#nome").value.trim();
-    let nota = document.querySelector("#nota").value.trim();
+    let titulo = document.querySelector("#titulo").value.trim();
+    let exemplares = document.querySelector("#exemplares").value.trim();
 
-    if (nome === "") {
-        mostrarMensagem("O nome é obrigatório.");
+    if (titulo === "") {
+        mostrarMensagem("O título é obrigatório.");
         return;
     }
-    if (notaValida(nota) === false) {
-        mostrarMensagem("A nota deve ser um número de 0 a 10.");
+    if (exemplaresValidos(exemplares) === false) {
+        mostrarMensagem("Exemplares: um número inteiro de 1 a 20.");
         return;
     }
 
-    let novo = { nome: nome, nota: Number(nota) };
-    alunos.push(novo);
+    let novo = { titulo: titulo, exemplares: Number(exemplares) };
+    livros.push(novo);
     salvarDados();                         // salva a cada alteração
 
-    mostrarMensagem("Cadastrado: " + textoDoAluno(novo) + ". Total: " + alunos.length);
-    document.querySelector("#form-aluno").reset();
+    mostrarMensagem("Cadastrado: " + textoDoLivro(novo) + ". Total: " + livros.length);
+    document.querySelector("#form-livro").reset();
 }
 
-document.querySelector("#form-aluno").addEventListener("submit", cadastrar);
+document.querySelector("#form-livro").addEventListener("submit", cadastrar);

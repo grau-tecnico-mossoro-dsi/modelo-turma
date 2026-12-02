@@ -171,17 +171,17 @@ alunos > 60                         // false   → passaria numa validação de 
 alunos === NaN                      // false   → nem ele é igual a ele mesmo
 ```
 
-Para perguntar "isso é `NaN`?", existe o **`isNaN()`**:
+Para perguntar "isso é `NaN`?", existe o **`isNaN()`**. **Exemplo da biblioteca da escola:** cada livro tem de 1 a 20 exemplares.
 
 ```javascript
-let alunos = Number(prompt("Número de alunos (1 a 60):"));
+let exemplares = Number(prompt("Exemplares do livro (1 a 20):"));
 
-if (isNaN(alunos)) {
+if (isNaN(exemplares)) {
     alert("Digite apenas números.");
-} else if (alunos < 1 || alunos > 60) {
-    alert("A turma deve ter de 1 a 60 alunos.");
+} else if (exemplares < 1 || exemplares > 20) {
+    alert("O livro deve ter de 1 a 20 exemplares.");
 } else {
-    alert("Alunos: " + alunos);
+    alert("Exemplares: " + exemplares);
 }
 ```
 
@@ -277,22 +277,22 @@ Repare na variável `desistiu`: um `boolean` que controla o laço é uma **bande
 O `do...while` testa **depois**, então roda **pelo menos uma vez**. É a escolha natural para "pergunte até a resposta ser válida":
 
 ```javascript
-let alunos = 0;
+let exemplares = 0;
 do {
-    alunos = Number(prompt("Número de alunos (1 a 60):"));
-    if (isNaN(alunos) || alunos < 1 || alunos > 60) {
-        alert("A turma deve ter um número de 1 a 60 alunos.");
+    exemplares = Number(prompt("Exemplares do livro (1 a 20):"));
+    if (isNaN(exemplares) || exemplares < 1 || exemplares > 20) {
+        alert("O livro deve ter um número de 1 a 20 exemplares.");
     }
-} while (isNaN(alunos) || alunos < 1 || alunos > 60);
+} while (isNaN(exemplares) || exemplares < 1 || exemplares > 20);
 ```
 
 **Atenção à tradução do Portugol.** O `repita ... ate` diz quando **parar**; o `do...while` diz quando **continuar**. A condição fica **invertida**:
 
 ```
- PORTUGOL (para quando for válida)           JAVASCRIPT (continua enquanto for inválida)
- repita                                      do {
-    leia(alunos)                                 alunos = Number(prompt("..."));
- ate (alunos >= 1) e (alunos <= 60)          } while (alunos < 1 || alunos > 60);
+ PORTUGOL (para quando for válida)              JAVASCRIPT (continua enquanto for inválida)
+ repita                                         do {
+    leia(exemplares)                                exemplares = Number(prompt("..."));
+ ate (exemplares >= 1) e (exemplares <= 20)     } while (exemplares < 1 || exemplares > 20);
 ```
 
 Para inverter: `>=` vira `<`, `<=` vira `>`, e o `e` vira `ou` (`||`).
@@ -379,133 +379,112 @@ for (let i = 0; i < sigla.length; i++) {
 
 > **Regra do curso:** no projeto, use sempre `if/else` e o `for` clássico (`let i = 0; i < ...; i++`). Eles são mais longos, mas mostram cada passo, como o `se` e o `para` do Portugol. O ternário e o `for...of` são para **ler** o código de outras pessoas.
 
-## 9.9 Projeto da disciplina: o que fazemos hoje
+## 9.9 Projeto da disciplina: a entrega de hoje
 
-O `prompt/script.js` da aula 8 vira um **sistema com menu**. A referência completa está em [`exemplos/projeto/script.js`](exemplos/projeto/script.js).
+**Hoje:** o seu `prompt/script.js` da aula 8 vira um **sistema com menu**. O código em sequência da aula 8 sai: o cadastro e a reserva passam para dentro do menu. As constantes da aula 8 ficam.
 
-> Ainda não temos **arrays** nem **funções** (aula 10): o sistema guarda **uma** turma em variáveis, e cada validação é escrita no lugar onde é usada. Repare quantas vezes o mesmo `do...while` aparece: é o mesmo incômodo da aula 7, e a solução será a mesma.
+> Ainda não temos **arrays** nem **funções** (aula 10). Por isso, o sistema guarda **uma** turma em variáveis, e cada validação é escrita no lugar onde é usada. Repare quantas vezes a mesma validação aparece: é o mesmo incômodo da aula 7, e a solução será a mesma.
 
-**Passo 1. Os dados de uma turma**, com valores iniciais, no topo (depois das constantes da aula 8):
+### O que o programa faz
 
-```javascript
-const OPCAO_SAIR = 4;
+1. **Dados de uma turma.** O programa começa com a turma `ADM09`, de 28 alunos. O cadastro troca essa turma por outra. O laboratório continua sendo o de Informática (30 lugares), nas constantes da aula 8.
+2. **Menu principal.** O menu repete até o usuário escolher Sair:
 
-let nomeDaTurma = "ADM09";
-let alunos = 28;
+   ```
+   RESERVA DE LABORATÓRIOS
+
+   1 - Cadastrar turma
+   2 - Ver turma
+   3 - Nova reserva (laboratório de Informática)
+   4 - Sair
+   ```
+
+   - Opção com letras: "Digite apenas números." e o menu aparece de novo.
+   - Opção fora de 1 a 4, ou com casas decimais (`2.5`): "Opção inválida. Escolha de 1 a 4." e o menu aparece de novo.
+   - **Cancelar** no menu vale como Sair.
+   - Ao sair: "Até logo!".
+3. **Cadastrar turma.** Cada campo é perguntado **até ser válido**:
+   - nome obrigatório: "O nome da turma é obrigatório.". Cancelar e um nome só com espaços contam como vazio;
+   - alunos de 1 a 60: "A turma deve ter de 1 a 60 alunos.". Letras também recebem essa mensagem.
+
+   Só **depois** das duas leituras o programa troca a turma guardada. No fim: "Turma DSI02 cadastrada com 24 alunos."
+4. **Ver turma.** Um `alert` com `TURMA`, uma linha em branco e `ADM09 - 28 alunos`.
+5. **Nova reserva.**
+   - Lê o dia (1 a 6) até ser válido: "Escolha um dia de 1 a 6.". A pergunta mostra a lista dos dias, de `1 - Segunda` a `6 - Sábado`.
+   - Lê o turno (1 a 3) até ser válido: "Escolha um turno de 1 a 3.". A pergunta mostra `1 - Manhã (08h às 12h)`, `2 - Tarde (13h30 às 17h30)` e `3 - Noite (18h30 às 22h30)`.
+   - Transforma o número do dia no nome (`Segunda` ... `Sábado`) e o número do turno no nome e no horário (`Tarde` e `13h30 às 17h30`).
+   - Confere as regras, **nesta ordem**:
+     1. sábado fora da manhã: "No sábado, só o turno da manhã.";
+     2. a turma não cabe: "A turma não cabe: ADM09 tem 35 alunos e o laboratório de Informática tem 30 lugares.";
+     3. senão, um `confirm` com o resumo (formato no exemplo de execução). OK mostra "Reserva confirmada!"; Cancelar mostra "Reserva cancelada.".
+
+### Constantes e variáveis que o código precisa ter
+
+Além das constantes da aula 8:
+
+| Nome | O que guarda |
+|---|---|
+| `OPCAO_SAIR` | constante: `4` |
+| `nomeDaTurma` | o nome da turma guardada (começa com `"ADM09"`) |
+| `alunos` | os alunos da turma guardada (começa com `28`) |
+| `opcao` | a opção escolhida no menu |
+| `nomeDoDia` | `"Segunda"` ... `"Sábado"` |
+| `nomeDoTurno` e `horario` | `"Manhã"` e `"08h às 12h"`, e assim por diante |
+
+### Dicas (sem a resposta)
+
+- O menu tem **dois** laços: um de fora, que repete o menu até Sair, e um de dentro, que repete a pergunta até a opção ser válida (seções 9.6 e 9.7).
+- Teste o Cancelar (`null`) **antes** de converter a resposta (seção 9.4).
+- Primeiro o `isNaN`, depois a faixa (seção 9.5).
+- O resto da divisão de um número inteiro por 1 é sempre 0. Assim você recusa o `2.5`.
+- Para o nome, um Cancelar pode virar `""`, e o `trim()` faz um nome só com espaços contar como vazio (seção 9.4).
+- O dia e o turno viram texto com `switch` (seção 9.3). É o desafio da aula 4 ("Terça, tarde: 13h30 às 17h30"), agora em JS.
+- As regras da reserva são um `if / else if / else` (seção 9.2). A ordem do `if` é a ordem da lista acima.
+- O conflito de horário ainda não existe: ele volta na aula 11, quando as reservas forem guardadas numa lista.
+
+### Exemplo de execução
+
+```
+prompt   (menu)                       abc
+alert    Digite apenas números.
+prompt   (menu)                       9
+alert    Opção inválida. Escolha de 1 a 4.
+prompt   (menu)                       3
+prompt   Dia: (lista dos dias)        3
+prompt   Turno: (lista dos turnos)    2
+confirm  Confirmar a reserva?
+
+         Laboratório de Informática
+         Turma ADM09 (28 alunos, sobram 2 lugares)
+         Ocupação: 93%
+         Quarta, Tarde (13h30 às 17h30)            OK
+alert    Reserva confirmada!
+prompt   (menu)                       Cancelar
+alert    Até logo!
 ```
 
-O laboratório continua sendo as constantes `NOME_DO_LABORATORIO` e `CAPACIDADE_DO_LABORATORIO` (Informática, 30 lugares): ele é um espaço físico, não tem cadastro.
+### Casos de teste
 
-**Passo 2. O menu principal validado** (regras do desafioCadastro: só números, sem 0 ou negativo, inválido mostra de novo). Um `do...while` de fora repete o menu até Sair; um `while` de dentro repete a pergunta até a opção ser válida:
+Teste como um usuário chato. O resultado precisa ser o da última coluna.
 
-```javascript
-let opcao = 0;
-do {
-    let opcaoValida = false;
-    while (opcaoValida === false) {
-        let resposta = prompt(
-            "RESERVA DE LABORATÓRIOS\n\n" +
-            "1 - Cadastrar turma\n" +
-            "2 - Ver turma\n" +
-            "3 - Nova reserva (laboratório de " + NOME_DO_LABORATORIO + ")\n" +
-            "4 - Sair"
-        );
-        if (resposta === null) {
-            opcao = OPCAO_SAIR;                    // Cancelar = Sair
-            opcaoValida = true;
-        } else {
-            opcao = Number(resposta);
-            if (isNaN(opcao)) {
-                alert("Digite apenas números.");
-            } else if (opcao % 1 !== 0 || opcao < 1 || opcao > OPCAO_SAIR) {
-                alert("Opção inválida. Escolha de 1 a " + OPCAO_SAIR + ".");
-            } else {
-                opcaoValida = true;
-            }
-        }
-    }
+| Onde | O que digitar | Resultado esperado |
+|---|---|---|
+| Menu | `0`, `-1`, `9`, `2.5` | "Opção inválida. Escolha de 1 a 4." e o menu de novo |
+| Menu | `abc` | "Digite apenas números." e o menu de novo |
+| Menu | Cancelar | "Até logo!" e o programa termina |
+| Menu | `2` | TURMA / ADM09 - 28 alunos |
+| Cadastro | nome só com espaços, depois `DSI02` | "O nome da turma é obrigatório." e a pergunta de novo |
+| Cadastro | alunos `70`, depois `trinta`, depois `24` | Duas vezes "A turma deve ter de 1 a 60 alunos."; depois "Turma DSI02 cadastrada com 24 alunos." |
+| Reserva (turma de 24) | dia `6`, turno `3` | "No sábado, só o turno da manhã." |
+| Reserva (turma de 24) | dia `6`, turno `1` | `confirm` com sobram 6 lugares, ocupação 80%, Sábado, Manhã (08h às 12h) |
+| Reserva (turma de 35) | dia `1`, turno `1` | "A turma não cabe: ..." |
+| Reserva | dia `7`, depois `2` | "Escolha um dia de 1 a 6." e a pergunta de novo |
+| Reserva | turno `0`, depois `1` | "Escolha um turno de 1 a 3." e a pergunta de novo |
+| `confirm` | Cancelar | "Reserva cancelada." |
 
-    switch (opcao) {
-        case 1:
-            // cadastrar turma
-            break;
-        case 2:
-            // ver turma
-            break;
-        case 3:
-            // nova reserva
-            break;
-    }
-} while (opcao !== OPCAO_SAIR);
+### Guardar no repositório da turma
 
-alert("Até logo!");
-```
-
-O `opcao % 1 !== 0` recusa números quebrados (`2.5`): o resto da divisão por 1 de um número inteiro é sempre 0.
-
-**Passo 3. Cadastro de turma com validação em laço.** Cada campo é perguntado **até ser válido**:
-
-- **nome** obrigatório: `while (novoNome === "")`, tratando o `null` e usando `trim()`;
-- **alunos** de 1 a 60: `do...while` com `isNaN` (seção 9.7).
-
-```javascript
-let novoNome = "";
-while (novoNome === "") {
-    let respostaNome = prompt("Nome da turma (ex.: ADM09):");
-    if (respostaNome === null) {
-        respostaNome = "";
-    }
-    novoNome = respostaNome.trim();
-    if (novoNome === "") {
-        alert("O nome da turma é obrigatório.");
-    }
-}
-```
-
-Repare: Cancelar no nome vira `""`, e o laço pergunta de novo. O `trim()` faz um nome só com espaços contar como vazio. Só **depois** dos dois laços o programa troca `nomeDaTurma` e `alunos` pelos valores novos.
-
-**Passo 4. Nova reserva com dia e turno por `switch`.** Cada número é validado com `do...while` e depois o `switch` transforma o número em texto. É o desafio da aula 4 ("Terça, tarde: 13h30 às 17h30"), agora em JS:
-
-```javascript
-let nomeDoTurno = "";
-let horario = "";
-switch (turno) {
-    case 1:
-        nomeDoTurno = "Manhã";
-        horario = "08h às 12h";
-        break;
-    case 2:
-        nomeDoTurno = "Tarde";
-        horario = "13h30 às 17h30";
-        break;
-    case 3:
-        nomeDoTurno = "Noite";
-        horario = "18h30 às 22h30";
-        break;
-}
-```
-
-O dia funciona igual, com 6 casos (`"Segunda"` ... `"Sábado"`).
-
-Depois, as regras da aula 4 **decidem de verdade**, com `if / else if / else`:
-
-```javascript
-if (dia === SABADO && turno !== MANHA) {
-    alert("No sábado, só o turno da manhã.");
-} else if (alunos > CAPACIDADE_DO_LABORATORIO) {
-    alert("A turma não cabe: ...");
-} else {
-    let lugaresQueSobram = CAPACIDADE_DO_LABORATORIO - alunos;
-    let ocupacao = alunos / CAPACIDADE_DO_LABORATORIO * 100;
-    // confirm com o resumo: turma, lugares que sobram, ocupação, dia e turno
-}
-```
-
-No fim, um `confirm` com o resumo e um `if` para a resposta. (O conflito de horário volta na aula 11, quando as reservas forem guardadas numa lista.)
-
-**Passo 5. Testar como usuário chato.** No menu: `0`, `-1`, `9`, `abc`, `2.5`, vazio e Cancelar. No cadastro: nome só com espaços, alunos `70` e `trinta`. Na reserva: sábado à noite (deve recusar), sábado de manhã (deve aceitar) e uma turma de 35 alunos (não cabe nos 30 lugares).
-
-**Passo 6. Commit.** Ainda na branch `joao-lucas/cp3`, dentro de `alunos/joao-lucas/`:
+Ainda na branch `joao-lucas/cp3`, dentro de `alunos/joao-lucas/`:
 
 ```
 git add prompt/script.js

@@ -23,7 +23,7 @@ console.log("Presentes no fim: " + presentes.size);  // 2
 
 // -----------------------------------------------------
 // 2. MAP: chave -> valor. set, get, has, delete, size.
-// Aqui: número do turno -> nome e horário (igual ao projeto).
+// Aqui: número do turno -> nome e horário.
 // -----------------------------------------------------
 const TURNOS = new Map([
     [1, { nome: "Manhã", horario: "08h às 12h" }],
@@ -38,19 +38,20 @@ console.log("Quantos turnos? " + TURNOS.size);                     // 3
 // -----------------------------------------------------
 // 3. A LISTA CONTINUA SENDO A FONTE; o Map é um atalho montado a partir dela
 // -----------------------------------------------------
-let laboratorios = [
-    { id: 1, nome: "Eletrotécnica", capacidade: 20 },
-    { id: 2, nome: "Informática", capacidade: 30 },
-    { id: 3, nome: "Radiologia", capacidade: 15 },
-    { id: 4, nome: "Segurança no trabalho", capacidade: 25 },
-    { id: 5, nome: "Enfermagem", capacidade: 20 }
+// Exemplo: a biblioteca da escola
+let livros = [
+    { id: 1, titulo: "Dom Casmurro", autor: "Machado de Assis", exemplares: 3 },
+    { id: 2, titulo: "Vidas Secas", autor: "Graciliano Ramos", exemplares: 2 },
+    { id: 3, titulo: "O Cortiço", autor: "Aluísio Azevedo", exemplares: 1 },
+    { id: 4, titulo: "Iracema", autor: "José de Alencar", exemplares: 4 },
+    { id: 5, titulo: "A Hora da Estrela", autor: "Clarice Lispector", exemplares: 2 }
 ];
 
-let laboratoriosPorId = new Map();
-for (let i = 0; i < laboratorios.length; i++) {
-    laboratoriosPorId.set(laboratorios[i].id, laboratorios[i]);
+let livrosPorId = new Map();
+for (let i = 0; i < livros.length; i++) {
+    livrosPorId.set(livros[i].id, livros[i]);
 }
-console.log(laboratoriosPorId.get(5).nome);   // Enfermagem, sem percorrer a lista
+console.log(livrosPorId.get(5).titulo);   // A Hora da Estrela, sem percorrer a lista
 
 
 // -----------------------------------------------------
@@ -79,17 +80,17 @@ console.log("Map: " + muitosPorId.get(1000).nome + " na hora, sem laço");    //
 
 
 // -----------------------------------------------------
-// 5. A CHAVE DO SET PODE SER UM TEXTO MONTADO: "laboratorio-dia-turno"
+// 5. A CHAVE DO SET PODE SER UM TEXTO MONTADO: "livro-leitor"
 // -----------------------------------------------------
-let horariosOcupados = new Set();
-horariosOcupados.add(2 + "-" + 3 + "-" + 3);   // Informática, quarta, noite
-horariosOcupados.add(2 + "-" + 1 + "-" + 1);   // Informática, segunda, manhã
-console.log(horariosOcupados.has("2-3-3"));    // true  -> ocupado
-console.log(horariosOcupados.has("2-3-2"));    // false -> livre (outro turno)
+let emprestimosAtivos = new Set();
+emprestimosAtivos.add(1 + "-" + 7);            // o livro 1 está com o leitor 7
+emprestimosAtivos.add(4 + "-" + 2);            // o livro 4 está com o leitor 2
+console.log(emprestimosAtivos.has("1-7"));     // true  -> o leitor 7 já pegou esse livro
+console.log(emprestimosAtivos.has("1-2"));     // false -> o leitor 2 ainda não pegou o livro 1
 
 
 // -----------------------------------------------------
 // 6. CUIDADO: Map e Set NÃO viram JSON (vai doer na aula 13)
 // -----------------------------------------------------
 console.log(JSON.stringify(TURNOS));              // {}  -> os dados somem, sem erro!
-console.log(JSON.stringify(laboratorios).length > 2);   // true: a LISTA vira JSON normalmente
+console.log(JSON.stringify(livros).length > 2);         // true: a LISTA vira JSON normalmente

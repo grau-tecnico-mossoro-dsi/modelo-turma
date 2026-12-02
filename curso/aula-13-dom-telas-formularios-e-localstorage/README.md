@@ -16,6 +16,7 @@
 - Carregar **vários `<script>`** na mesma página, na ordem certa: `dados.js`, `regras.js` e o `.js` da seção;
 - Trocar `alert` por funções que **devolvem** um resultado;
 - Salvar os dados no navegador com `localStorage` (`JSON.stringify` / `JSON.parse` como receita), sabendo que **Map e Set não viram JSON**;
+- Ler um CRUD completo em formulário (cadastrar, alterar, excluir e buscar), no exemplo dos livros de uma biblioteca;
 - No projeto: fazer os microprojetos **M0** (separar o CP5 em `dados.js` e `regras.js`), **M1** (laboratórios) e **M2** (cursos).
 
 ## 13.1 O problema: o sistema vive dentro de caixinhas
@@ -164,10 +165,12 @@ function adicionarOpcao(select, valor, texto) {
 }
 ```
 
+Com a lista de livros de uma biblioteca, por exemplo, `adicionarOpcao(select, livros[i].id, livros[i].titulo)` dentro de um laço gera:
+
 ```html
-<select id="curso-escolhido">
-    <option value="1">ADM - Administração</option>    ← .value = "1" (o id, como texto)
-    <option value="3">DSI - Desenvolvimento de sistemas</option>
+<select id="livro-escolhido">
+    <option value="1">Dom Casmurro</option>    ← .value = "1" (o id, como texto)
+    <option value="3">Vidas Secas</option>
 </select>
 ```
 
@@ -175,9 +178,9 @@ function adicionarOpcao(select, valor, texto) {
 - `select.appendChild(opcao)` coloca a tag dentro do `select`: agora ela aparece;
 - `select.textContent = ""` apaga **todas** as opções. Use antes de montar a lista de novo, senão as opções se acumulam a cada cadastro.
 
-Para achar o objeto escolhido: `buscarPorId(cursos, Number(select.value))`. O `Number()` é obrigatório: o id na lista é número, e `3 === "3"` é falso.
+Para achar o objeto escolhido: `buscarPorId(livros, Number(select.value))`. O `Number()` é obrigatório: o id na lista é número, e `3 === "3"` é falso.
 
-> Um select que muda outro select (escolheu o curso, o select de turma mostra só as turmas dele) usa o evento `"change"`. Ele é da **aula 16**, no microprojeto M7 (nova reserva). Se quiser adiantar, o exemplo está em [`exemplos/curso-e-turma/`](exemplos/curso-e-turma/).
+> Um select que muda outro select (escolheu o leitor, o outro select mostra só os livros emprestados a ele) usa o evento `"change"`. No projeto, ele é da **aula 16**, no microprojeto M7 (nova reserva: escolheu o curso, aparecem só as turmas dele). Se quiser adiantar, o exemplo está em [`exemplos/leitor-e-emprestimo/`](exemplos/leitor-e-emprestimo/).
 
 ## 13.5 Por que só `textContent`
 
@@ -231,47 +234,48 @@ O script **para na hora**, e as linhas seguintes também deixam de rodar. Com um
 
 **E por que dois compartilhados, e não um?** Para separar **o que o sistema guarda** (`dados.js`) de **o que o sistema decide** (`regras.js`). As regras não mexem na tela: recebem valores e **devolvem** respostas (`true`/`false`, uma lista, uma mensagem). Quem decide onde mostrar é o `.js` da seção.
 
-O exemplo [`exemplos/duas-telas/`](exemplos/duas-telas/) usa a mesma organização, com uma lista de alunos: `dados.js` (lista + salvar/carregar), `regras.js` (`notaValida`, `textoDoAluno`) e um script por página.
+O exemplo [`exemplos/duas-telas/`](exemplos/duas-telas/) usa a mesma organização, com os livros de uma biblioteca: `dados.js` (lista + salvar/carregar), `regras.js` (`exemplaresValidos`, `textoDoLivro`) e um script por página.
 
 ## 13.7 Onde foram parar os `alert`: funções que devolvem
 
-No CP5, as regras falavam direto com o usuário. Por exemplo, a `atenderListaDeEspera` fazia um `alert("Lista de espera: a reserva passou para ...")`. Mas, numa página, o aviso precisa aparecer **num lugar da página**, e cada seção tem o seu lugar. Por isso, no `regras.js`, a função passa a **devolver** a mensagem:
+No CP5, as regras falavam direto com o usuário: a `atenderListaDeEspera`, por exemplo, fazia um `alert`. Mas, numa página, o aviso precisa aparecer **num lugar da página**, e cada seção tem o seu lugar. Por isso, no `regras.js`, a função passa a **devolver** a mensagem.
+
+Veja a mesma ideia numa biblioteca. Cada livro tem uma **fila de espera**: quem chegou primeiro leva o exemplar devolvido. A função não mostra nada; ela devolve o aviso:
 
 ```javascript
-// FILA: o primeiro da lista de espera com o horário livre assume.
-// Devolve uma mensagem (ou "" se ninguém assumiu).
-function atenderListaDeEspera() {
-    for (let i = 0; i < listaDeEspera.length; i++) {
-        let pedido = listaDeEspera[i];
-        if (horarioLivre(pedido.laboratorio, pedido.dia, pedido.turno)) {
-            listaDeEspera.splice(i, 1);
-            adicionarReserva(pedido);
-            return " A reserva passou para Prof. " + nomeDoProfessor(pedido.professor) + " (lista de espera).";
+// FILA: o primeiro leitor que espera ESTE livro leva o exemplar devolvido.
+// Devolve uma mensagem (ou "" se ninguém estava esperando).
+function atenderFilaDoLivro(idLivro) {
+    for (let i = 0; i < filaDeEspera.length; i++) {
+        let pedido = filaDeEspera[i];
+        if (pedido.livro === idLivro) {
+            filaDeEspera.splice(i, 1);
+            emprestar(pedido.livro, pedido.leitor);
+            return " O exemplar foi para " + pedido.leitor + " (fila de espera).";
         }
     }
     return "";
 }
 ```
 
-E a seção junta e mostra: `mostrarMensagem("#msg-cancelar", "Reserva cancelada." + atenderListaDeEspera());` (é o que o M9 faz, na aula 16). É o `return` x `alert` da aula 10 de novo: quem **calcula** devolve; quem **mostra** é outra função.
+E a tela junta e mostra: `mostrarMensagem("#msg-devolucao", "Livro devolvido." + atenderFilaDoLivro(livro.id));`. Ninguém esperava? A função devolve `""`, e a mensagem fica só "Livro devolvido.". É o `return` x `alert` da aula 10 de novo: quem **calcula** devolve; quem **mostra** é outra função.
 
-Do mesmo jeito, as regras da reserva viram uma função só, que devolve `""` (pode reservar) ou o **motivo** da recusa:
+Do mesmo jeito, várias regras podem virar uma função só, que devolve `""` (pode) ou o **motivo** da recusa:
 
 ```javascript
-// Devolve "" se a reserva pode ser feita, ou o motivo da recusa.
-// O conflito de horário fica de fora: nele, o professor pode
-// entrar na lista de espera.
-function motivoDaRecusa(turma, laboratorio, dia, turno) {
-    if (turnoPermitido(dia, turno) === false) {
-        return "No sábado, só o turno da manhã.";
+// Devolve "" se o empréstimo pode ser feito, ou o motivo da recusa.
+function motivoDaRecusaDoEmprestimo(livro, leitor) {
+    if (exemplaresLivres(livro) === 0) {
+        return "Nenhum exemplar livre de " + livro.titulo + ".";
     }
-    if (turmaCabe(turma, laboratorio) === false) {
-        return "A turma não cabe: " + turma.nome + " tem " + turma.alunos + " alunos e " +
-            laboratorio.nome + " tem " + laboratorio.capacidade + " lugares.";
+    if (livrosComOLeitor(leitor) >= 3) {
+        return leitor + " já está com 3 livros.";
     }
     return "";
 }
 ```
+
+Quem chama testa `if (motivo !== "")`: se veio um texto, mostra o motivo e para. No projeto, a `atenderListaDeEspera`, a `desfazerUltimaReserva` e a nova `motivoDaRecusa` seguem este formato (contrato no 13.9).
 
 ## 13.8 localStorage: os dados sobrevivem ao F5 e à troca de página
 
@@ -290,25 +294,25 @@ O `localStorage` **só guarda texto**. Para guardar uma lista de objetos, usamos
 // [RECEITA] o localStorage só guarda TEXTO:
 // JSON.stringify transforma a lista em texto; JSON.parse faz o caminho de volta.
 function salvarDados() {
-    localStorage.setItem(CHAVE_DO_NAVEGADOR, JSON.stringify(alunos));
+    localStorage.setItem(CHAVE_DO_NAVEGADOR, JSON.stringify(livros));
 }
 
 function carregarDados() {
     let texto = localStorage.getItem(CHAVE_DO_NAVEGADOR);
     if (texto === null) {      // primeira vez: nada salvo ainda
-        alunos = [];
+        livros = [];
         return;
     }
-    alunos = JSON.parse(texto);
+    livros = JSON.parse(texto);
 }
 ```
 
 ```
-   [{ nome: "Ana", nota: 8.5 }]  ── JSON.stringify ──►  '[{"nome":"Ana","nota":8.5}]'  ──► localStorage
-   [{ nome: "Ana", nota: 8.5 }]  ◄──── JSON.parse ────  '[{"nome":"Ana","nota":8.5}]'  ◄── localStorage
+   [{ titulo: "Vidas Secas", exemplares: 4 }]  ── JSON.stringify ──►  '[{"titulo":"Vidas Secas","exemplares":4}]'  ──► localStorage
+   [{ titulo: "Vidas Secas", exemplares: 4 }]  ◄──── JSON.parse ────  '[{"titulo":"Vidas Secas","exemplares":4}]'  ◄── localStorage
 ```
 
-O fluxo de toda página fica assim: ao abrir, `carregarDados()`; a cada alteração, `salvarDados()`. Teste em [`exemplos/duas-telas/`](exemplos/duas-telas/): cadastre alunos em `cadastro.html`, clique em **Lista** e veja-os lá. Aperte F5: continuam lá.
+O fluxo de toda página fica assim: ao abrir, `carregarDados()`; a cada alteração, `salvarDados()`. Teste em [`exemplos/duas-telas/`](exemplos/duas-telas/): cadastre livros em `cadastro.html`, clique em **Lista** e veja-os lá. Aperte F5: continuam lá.
 
 O mesmo vale para os microprojetos: todos abrem no **mesmo Live Server**, então o `localStorage` é o mesmo. Um curso cadastrado no M2 aparece no M5 (turmas) e no M7 (nova reserva).
 
@@ -327,10 +331,102 @@ JSON.stringify(["ADM", "BCV"])             // '["ADM","BCV"]'   ← array funcio
 **Cuidados:**
 
 - os dados ficam **neste navegador, neste computador**. Em outra máquina do laboratório (ou em outro navegador), eles não aparecem. Guardar dados para todos os computadores é trabalho de **banco de dados** num servidor, assunto das próximas disciplinas;
-- use uma chave com o nome do projeto (`aula13.alunos`) para não misturar com outros projetos abertos no mesmo Live Server. No projeto, a chave leva o nome da **sua pasta** (`reservaLab.joao-lucas`): na aula 18, o app de toda a turma fica no mesmo endereço do GitHub Pages e divide o mesmo `localStorage`. Com o nome da pasta na chave, os dados de um colega não apagam os seus;
+- use uma chave com o nome do projeto (`aula13.biblioteca`) para não misturar com outros projetos abertos no mesmo Live Server. No projeto, a chave leva o nome da **sua pasta** (`reservaLab.joao-lucas`): na aula 18, o app de toda a turma fica no mesmo endereço do GitHub Pages e divide o mesmo `localStorage`. Com o nome da pasta na chave, os dados de um colega não apagam os seus;
 - `getItem` devolve `null` na primeira vez: trate esse caso, como na receita.
 
-## 13.9 Projeto da disciplina: microprojetos M0, M1 e M2
+### Juntando tudo: o CRUD de livros da biblioteca
+
+O exemplo [`exemplos/livros-crud/`](exemplos/livros-crud/) junta a aula inteira numa página só: cadastrar, alterar, excluir e buscar os livros de uma biblioteca, com os dados salvos no `localStorage`. Abra com o Live Server e leia o `livros.js` de cima para baixo. É o mesmo formato que você vai usar no projeto.
+
+**As quatro partes de uma tela.** O arquivo termina sempre nesta ordem:
+
+```
+   1. atualizarLivros()  mostra a seção na tela (lista e select) a partir dos dados
+   2. atualizarTela()    chama a atualizarLivros(); roda depois de CADA mudança nos dados
+   3. addEventListener   liga os botões e o formulário às funções
+   4. atualizarLivros(); a primeira exibição, ao abrir a página
+```
+
+A `atualizarTela()` parece repetida numa página com uma seção só. Ela existe para o dia em que a mesma tela tiver várias seções: uma mudança nos livros pode precisar atualizar outro select também.
+
+**Mostrar uma lista ou só os encontrados.** A função que escreve no `<pre>` recebe a **lista** como parâmetro. Assim, a mesma função mostra todos os livros ou só o resultado da busca:
+
+```javascript
+function mostrarLivros(lista) {
+    let texto = "";
+    for (let i = 0; i < lista.length; i++) {
+        texto = texto + textoDoLivro(lista[i]) + "\n";
+    }
+    if (texto === "") {
+        texto = "Nenhum livro encontrado.";
+    }
+    document.querySelector("#lista-livros").textContent = texto;
+}
+```
+
+**Toda mudança termina igual.** Cadastrar, alterar e excluir acabam com as mesmas linhas: salvar, limpar os campos, mostrar de novo e avisar. Em vez de repetir em três funções, uma função só:
+
+```javascript
+function concluirLivro(mensagem) {
+    salvarLivros();
+    document.querySelector("#livro-novo-titulo").value = "";
+    document.querySelector("#livro-novos-exemplares").value = "";
+    atualizarTela();
+    mostrarMensagem(mensagem);
+}
+```
+
+**Cadastrar: valida e para.** Cada `if` com `return` é o "valida e para" do CP5. No lugar de perguntar de novo, mostra o aviso e espera o próximo envio:
+
+```javascript
+function cadastrarLivro(evento) {
+    evento.preventDefault();   // sem isso a página recarrega
+    let titulo = document.querySelector("#livro-titulo").value.trim();
+    let autor = document.querySelector("#livro-autor").value.trim();
+    let exemplares = document.querySelector("#livro-exemplares").value.trim();
+
+    if (titulo === "") {
+        mostrarMensagem("O título é obrigatório.");
+        return;
+    }
+    // ... título repetido, autor vazio, exemplares de 1 a 20: o mesmo formato
+    let livro = { id: proximoIdDeLivro(), titulo: titulo, autor: autor, exemplares: Number(exemplares) };
+    livros.push(livro);
+    document.querySelector("#form-livro").reset();   // limpa os campos do formulário
+    concluirLivro("Cadastrado: " + textoDoLivro(livro));
+}
+```
+
+**Alterar: em branco = mantém.** O select diz **qual** livro; os campos "Novo título" e "Novos exemplares" dizem **o que** muda. Campo vazio não muda nada, e o id nunca muda:
+
+```javascript
+if (titulo !== "") {
+    livro.titulo = titulo;
+}
+```
+
+A validação também só confere o que foi preenchido: `if (exemplares !== "" && exemplaresValidos(exemplares) === false)`.
+
+**Excluir: confere o vínculo e pergunta.** Um livro emprestado não pode sumir (é uma "chave estrangeira feita à mão": o empréstimo aponta para o id do livro). Passou na regra? O `confirm` pergunta "tem certeza?" antes do `splice`:
+
+```javascript
+if (livroTemEmprestimo(livro.id)) {
+    mostrarMensagem("O livro " + livro.titulo + " está emprestado e não pode ser excluído.");
+    return;
+}
+if (confirm("Excluir o livro " + livro.titulo + "?")) {
+    livros.splice(livros.indexOf(livro), 1);
+    concluirLivro("Livro excluído com sucesso.");
+}
+```
+
+**Buscar: uma lista nova, sem mexer na original.** A busca monta a lista `encontrados` e entrega para a `mostrarLivros`. A lista `livros` continua inteira; o botão "Mostrar todos" chama `mostrarLivros(livros)` de novo.
+
+Teste o exemplo: cadastre um livro, altere só os exemplares, tente excluir O Cortiço (está emprestado), exclua o livro novo, busque `amado`. Depois aperte F5: tudo continua lá.
+
+## 13.9 Projeto da disciplina: a entrega de hoje
+
+**Hoje:** três microprojetos. O **M0** separa o CP5 em `comum/dados.js` e `comum/regras.js`. O **M1** mostra os laboratórios. O **M2** faz o CRUD de cursos em formulário.
 
 ### Preparar a pasta
 
@@ -368,7 +464,9 @@ Abra `microprojetos/index.html` com o **Live Server**. Cada link leva a um micro
 
 ### M0 · Comum: separar o CP5 em `dados.js` e `regras.js`
 
-O `script.js` do CP5 tem três tipos de função misturados: as que **guardam dados**, as que **decidem** (regras) e as que **conversam** com o usuário (`prompt`, `alert`, menus). Hoje separamos:
+#### O que o M0 faz
+
+O `script.js` do CP5 tem três tipos de função misturados: as que **guardam dados**, as que **decidem** (regras) e as que **conversam** com o usuário (`prompt`, `alert`, menus). O M0 separa os três:
 
 | Vai para | O que leva do CP5 | O que é novo ou muda |
 |---|---|---|
@@ -376,47 +474,22 @@ O `script.js` do CP5 tem três tipos de função misturados: as que **guardam da
 | `comum/regras.js` | `somenteDigitos`, `siglaValida`, `nomeCompleto`, `siglaJaExiste`, `turmaJaExiste`, `cursoTemTurma`, `turmaTemReserva`, `professorTemReserva`, `turmaCabeNasReservas`, `turmasDoCurso`, `turnoPermitido`, `turmaCabe`, `horarioLivre`, `adicionarReserva`, `removerReserva`, `copiarLista`, `ordenarPorNome`, `reservaVemDepois`, `ordenarPorDiaETurno`, `buscaLinearPorId`, `buscaBinariaPorId` | `alunosValidos(texto)` (o "1 a 60" para um campo de texto); `motivoDaRecusa` (nova); `atenderListaDeEspera` e `desfazerUltimaReserva` passam a **devolver** a mensagem; `montarCalendario()` no lugar da `montarGrade(idLaboratorio)` |
 | **Fica para trás** | `lerNumero`, `lerTexto`, `escolherNaLista`, `lerSigla`, `lerNomeDaTurma`, `lerAlunos`, `lerNomeCompleto`, `estaNaFaixa`, os `textoDo...` e `listaDe...`, os `cadastrar...`/`alterar...`/`excluir...` com `prompt`, `novaReserva`, `mostrarCalendario`, `cancelarReserva`, `verReservas`, `verListaDeEspera`, `buscarReservaPeloNumero` e os menus | Elas usam `prompt`/`alert`. Cada uma volta, **reescrita com formulário**, no microprojeto da sua seção (M2 a M9). O CP5 continua na pasta `prompt/` e no histórico do Git |
 
-**Passo 1. O `dados.js`.** As listas começam **vazias**. Os dados de exemplo do CP5 vão para uma função, usada na primeira vez e no botão "Restaurar dados iniciais" (aula 14):
+Regras do M0:
+
+1. As listas começam **vazias** (`let cursos = [];`...). Os dados de exemplo do CP5 (5 laboratórios, 10 cursos, 10 turmas, 4 professores e 4 reservas) vão para dentro da `usarDadosIniciais()`. Ela é usada na primeira vez e no botão "Restaurar dados iniciais" (aula 14).
+2. Os laboratórios agora podem mudar (na aula 14, ao importar o `laboratorios.csv`). Por isso, o laço que montava o Map `laboratoriosPorId` uma vez só vira a função `atualizarLaboratoriosPorId()`, igual às outras `atualizar...`.
+3. Os contadores `proximoIdCurso`, `proximoIdTurma`... **saem**. Um contador salvo à parte pode ficar errado (por exemplo, depois de importar um `.csv`). No lugar deles entra a `proximoId(lista)`.
+4. A **fila** e a **pilha** também são salvas. Senão, o desfazer e a lista de espera se perderiam ao trocar de página.
+5. A **última linha** do `dados.js` é a chamada `carregarDados();`: todo microprojeto começa com os dados salvos.
+6. **Nenhuma** função do `regras.js` usa `prompt`, `alert`, `confirm` ou `document`. Quem fala com o usuário é o `.js` da seção.
+
+#### A receita do `localStorage` (entregue pronta)
+
+Cole no `dados.js` e troque `joao-lucas` pelo nome da sua pasta na `CHAVE_DO_NAVEGADOR`:
 
 ```javascript
 const CHAVE_DO_NAVEGADOR = "reservaLab.joao-lucas";
 
-let laboratorios = [];
-let cursos = [];
-let turmas = [];
-let professores = [];
-let reservas = [];
-let listaDeEspera = [];   // FILA
-let historico = [];       // PILHA (ids das reservas)
-
-// Dados de exemplo: os mesmos dos .csv da pasta dados/.
-// Usados na primeira vez e no "Restaurar dados iniciais".
-function usarDadosIniciais() {
-    laboratorios = [
-        { id: 1, nome: "Eletrotécnica", capacidade: 20 },
-        { id: 2, nome: "Informática", capacidade: 30 },
-        // ... os 5 laboratórios, 10 cursos, 10 turmas, 4 professores e 4 reservas do CP5
-    ];
-    // ...
-    listaDeEspera = [];
-    historico = [];
-    atualizarIndices();
-}
-```
-
-No CP5, o Map `laboratoriosPorId` era montado uma vez só, porque os laboratórios nunca mudavam. Agora eles podem mudar (na aula 14, ao importar o `laboratorios.csv`), então o laço vira a função `atualizarLaboratoriosPorId()`, igual às outras `atualizar...`. Uma função nova chama as três:
-
-```javascript
-function atualizarIndices() {
-    atualizarLaboratoriosPorId();
-    atualizarSiglas();
-    atualizarHorariosOcupados();
-}
-```
-
-Depois, a receita do `localStorage`, guardando **só as listas**:
-
-```javascript
 // -----------------------------------------------------
 // [RECEITA] SALVAR NO NAVEGADOR (localStorage)
 // O localStorage só guarda TEXTO: JSON.stringify transforma os
@@ -463,83 +536,41 @@ function restaurarDadosIniciais() {
 }
 ```
 
-Repare: a fila e a pilha **também** são salvas; senão, o desfazer e a lista de espera se perderiam ao trocar de página. E os contadores `proximoIdCurso`, `proximoIdTurma`... **saíram**. Um contador salvo à parte pode ficar errado (por exemplo, depois de importar um `.csv` na aula 14). No lugar deles, uma função que calcula o próximo id a partir da própria lista, com o padrão "encontrar o maior" da aula 10:
+#### Funções novas ou que mudam
 
-```javascript
-// O próximo id é o maior id da lista + 1 (funciona também depois de importar um .csv)
-function proximoId(lista) {
-    let maior = 0;
-    for (let i = 0; i < lista.length; i++) {
-        if (lista[i].id > maior) {
-            maior = lista[i].id;
-        }
-    }
-    return maior + 1;
-}
-```
+O nome, os parâmetros e o que a função devolve são **obrigatórios**: os microprojetos seguintes, a integração (aula 17) e a correção usam estes nomes.
 
-Completam o `dados.js`: `buscarPorId` e `buscarLaboratorio` (do CP5) e quatro funções que devolvem o nome a partir do id, **sem quebrar** se o id não existir:
+| Arquivo | Função | Recebe | Devolve / faz |
+|---|---|---|---|
+| `dados.js` | `usarDadosIniciais()` | nada | Preenche as listas com os dados do CP5, esvazia `listaDeEspera` e `historico` e chama `atualizarIndices()` |
+| `dados.js` | `atualizarLaboratoriosPorId()` | nada | Limpa o Map `laboratoriosPorId` e monta de novo a partir de `laboratorios` |
+| `dados.js` | `atualizarIndices()` | nada | Chama `atualizarLaboratoriosPorId()`, `atualizarSiglas()` e `atualizarHorariosOcupados()` |
+| `dados.js` | `proximoId(lista)` | uma lista de objetos com `id` | O **maior** `id` da lista + 1. Lista vazia: 1 |
+| `dados.js` | `nomeDaTurma(id)` | um id | O `nome` da turma, ou `"(turma 7 não cadastrada)"` se o id não existe |
+| `dados.js` | `nomeDoProfessor(id)` | um id | O `nome`, ou `"(professor 7 não cadastrado)"` |
+| `dados.js` | `nomeDoLaboratorio(id)` | um id | O `nome`, ou `"(laboratório 7 não cadastrado)"` |
+| `dados.js` | `siglaDoCurso(id)` | um id | A `sigla`, ou `"(curso 7 não cadastrado)"` |
+| `regras.js` | `alunosValidos(texto)` | o texto digitado | `true` se só tem dígitos e o número vai de 1 a `MAXIMO_DE_ALUNOS` |
+| `regras.js` | `adicionarReserva(pedido)` | um objeto reserva | Igual ao CP5, mas o id vem de `proximoId(reservas)` |
+| `regras.js` | `motivoDaRecusa(turma, laboratorio, dia, turno)` | os **objetos** turma e laboratório, dia e turno | `""` se pode reservar; senão `"No sábado, só o turno da manhã."` ou `"A turma não cabe: ADM11 tem 30 alunos e Radiologia tem 15 lugares."` (nesta ordem). O conflito de horário fica de fora: nele, o professor pode entrar na lista de espera |
+| `regras.js` | `atenderListaDeEspera()` | nada | O primeiro pedido da fila com o horário livre vira reserva. Devolve `" A reserva passou para Prof. Carla Mendes (lista de espera)."` (com espaço no começo) ou `""` |
+| `regras.js` | `desfazerUltimaReserva()` | nada | Tira o último id da pilha e remove a reserva. Devolve `"Não há reserva para desfazer."`, `"Reserva nº 5 desfeita."` + o texto da `atenderListaDeEspera()`, ou `"A reserva nº 5 já tinha sido cancelada."` |
+| `regras.js` | `montarCalendario()` | nada | Uma matriz 6 × 3 (dia × turno). Cada célula é uma **lista** com as reservas daquele dia e turno, na ordem da `ordenarPorDiaETurno` |
 
-```javascript
-function nomeDaTurma(id) {
-    let turma = buscarPorId(turmas, id);
-    if (turma === null) {
-        return "(turma " + id + " não cadastrada)";
-    }
-    return turma.nome;
-}
-```
+Compare a `montarCalendario` com a `montarGrade` do CP5: lá era **um** laboratório, e cada célula guardava **um** nome de turma. Aqui é a semana inteira, como no app da escola, e cada célula é uma **lista** (no mesmo turno, vários laboratórios podem estar ocupados). É uma matriz cujas células são arrays. Ela vira tabela na aula 16 (M8).
 
-(`nomeDoProfessor`, `nomeDoLaboratorio` e `siglaDoCurso` seguem o mesmo formato.) A **última linha** do `dados.js` é a chamada `carregarDados();`: todo microprojeto começa com os dados salvos.
+#### Dicas (sem a resposta)
 
-**Passo 2. O `regras.js`.** Leve as funções de regra da tabela. A maioria vem igual ao CP5. Mudam quatro coisas:
+- O M0 é **recortar e colar** do CP5, não reescrever. Use `Ctrl+F` por `prompt`, `alert` e `menu` antes de testar.
+- `proximoId` é o padrão "encontrar o maior" da aula 10. Veja a `proximoIdDeLivro` do [`exemplos/livros-crud/`](exemplos/livros-crud/) e troque a lista fixa pelo parâmetro.
+- `nomeDaTurma` e as outras três: `buscarPorId` e um `if (... === null)`.
+- `alunosValidos` cabe numa linha com `somenteDigitos` e dois `Number(texto)`.
+- `atenderListaDeEspera`, `desfazerUltimaReserva` e `motivoDaRecusa` seguem o formato do 13.7.
+- `montarCalendario`: primeiro, um laço cria 6 linhas de `[[], [], []]`. Depois, um laço pela lista ordenada faz `push` na célula `[reserva.dia - 1][reserva.turno - 1]`.
 
-- `adicionarReserva` usa `pedido.id = proximoId(reservas);` no lugar do contador;
-- `atenderListaDeEspera` e `desfazerUltimaReserva` **devolvem** a mensagem (13.7), e a nova `motivoDaRecusa` junta o sábado e a capacidade;
-- `alunosValidos` substitui o `estaNaFaixa` + `lerAlunos` (agora o número vem de um campo de texto);
-- a `montarGrade(idLaboratorio)` do CP5 vira a `montarCalendario()`.
+#### Casos de teste
 
-```javascript
-// Número de alunos digitado: só dígitos, de 1 a 60
-function alunosValidos(texto) {
-    return somenteDigitos(texto) && Number(texto) >= 1 && Number(texto) <= MAXIMO_DE_ALUNOS;
-}
-```
-
-```javascript
-// PILHA: desfaz a última reserva feita
-function desfazerUltimaReserva() {
-    if (historico.length === 0) {
-        return "Não há reserva para desfazer.";
-    }
-    let id = historico.pop();
-    if (removerReserva(id)) {
-        return "Reserva nº " + id + " desfeita." + atenderListaDeEspera();
-    }
-    return "A reserva nº " + id + " já tinha sido cancelada.";
-}
-```
-
-```javascript
-function montarCalendario() {
-    let calendario = [];
-    for (let dia = 0; dia < DIAS.length; dia++) {
-        calendario.push([[], [], []]);
-    }
-    let ordenadas = ordenarPorDiaETurno(reservas);
-    for (let i = 0; i < ordenadas.length; i++) {
-        let reserva = ordenadas[i];
-        calendario[reserva.dia - 1][reserva.turno - 1].push(reserva);
-    }
-    return calendario;
-}
-```
-
-Compare com a `montarGrade` do CP5: lá era **um** laboratório e cada célula guardava **um** nome de turma. Aqui é a semana inteira, como no app da escola, e cada célula é uma **lista** (no mesmo turno, vários laboratórios podem estar ocupados). É uma matriz cujas células são arrays. Ela vira tabela na aula 16 (M8).
-
-Regra do `regras.js`: **nenhuma** função usa `prompt`, `alert`, `confirm` ou `document`. Quem fala com o usuário é o `.js` da seção.
-
-**Passo 3. Testar no console.** O M0 não tem tela. Abra `microprojetos/comum/index.html` com o Live Server, aperte F12, vá na aba **Console** e digite cada linha da tabela da página. Todos os resultados precisam bater:
+O M0 não tem tela. Abra `microprojetos/comum/index.html` com o Live Server, aperte F12, vá na aba **Console** e digite cada linha da tabela da página. Todos os resultados precisam bater:
 
 | Digite no console | Resultado esperado |
 |---|---|
@@ -563,6 +594,8 @@ Um erro vermelho logo ao abrir a página (antes de digitar qualquer coisa) mostr
 - [ ] o `regras.js` não tem `prompt`, `alert`, `confirm` nem `document`;
 - [ ] na aba Application aparece a chave `reservaLab.<sua-pasta>` (ex.: `reservaLab.joao-lucas`).
 
+#### Guardar no repositório da turma
+
 ```bash
 git add .
 git commit -m "feat: separa o CP5 em comum/dados.js e comum/regras.js (M0)"
@@ -573,48 +606,53 @@ O primeiro `push` da branch leva o `-u origin <sua-pasta>/cp6`. Nas próximas ve
 
 ### O formato de um `.js` de seção
 
-Do M1 em diante, todo `.js` de seção tem as mesmas quatro partes, nesta ordem:
+Do M1 em diante, todo `.js` de seção tem as **quatro partes** do `livros.js` (seção 13.8), nesta ordem: `atualizarX()`, `atualizarTela()`, os `addEventListener` e a primeira chamada `atualizarX();`.
 
-```
-   1. atualizarX()     mostra a seção na tela (lista, selects) a partir dos dados
-   2. atualizarTela()  chama a atualizarX(); roda depois de CADA mudança nos dados
-   3. addEventListener liga os botões e formulários às funções
-   4. atualizarX();    a primeira exibição, ao abrir a página
-```
-
-A `atualizarTela()` parece repetida agora, porque cada página tem uma seção só. Ela existe para a **integração** (aula 17): numa tela com várias seções, uma mudança em cursos precisa atualizar também o select de turmas. Os microprojetos usam os **mesmos `id`** das telas finais, então o seu `.js` vai funcionar lá sem mudar a lógica.
+Os microprojetos usam os **mesmos `id`** das telas finais. Por isso, o seu `.js` vai funcionar na integração (aula 17) sem mudar a lógica, e a `atualizarTela()` vai fazer sentido lá: numa tela com várias seções, uma mudança em cursos precisa atualizar também o select de turmas.
 
 ### M1 · Laboratórios: a primeira página com dados na tela
 
-Laboratório é espaço físico: só mostra, não cadastra. O HTML entregue tem um `<pre id="lista-laboratorios">`. Escreva `m1-laboratorios/laboratorios.js`:
+#### O que a tela faz
 
-```javascript
-function atualizarLaboratorios() {
-    let texto = "";
-    for (let i = 0; i < laboratorios.length; i++) {
-        texto = texto + "Id " + laboratorios[i].id + " - " + laboratorios[i].nome + " - " +
-            laboratorios[i].capacidade + " lugares\n";
-    }
-    if (texto === "") {
-        texto = "Nenhum laboratório. Importe o laboratorios.csv.";
-    }
-    document.querySelector("#lista-laboratorios").textContent = texto;
-}
+Laboratório é espaço físico: a tela só mostra, não cadastra. Escreva `m1-laboratorios/laboratorios.js`.
 
-// Chamada depois de qualquer mudança nos dados
-function atualizarTela() {
-    atualizarLaboratorios();
-}
+1. Ao abrir, mostra no `<pre id="lista-laboratorios">` um laboratório por linha, no formato `Id 2 - Informática - 30 lugares`.
+2. Se a lista `laboratorios` estiver vazia, mostra `Nenhum laboratório. Importe o laboratorios.csv.`
+3. A seção não tem botões: não tem `addEventListener`.
 
-atualizarLaboratorios();
+#### Funções que o seu código precisa ter
+
+| Função | Recebe | Faz |
+|---|---|---|
+| `atualizarLaboratorios()` | nada | Monta o texto com todos os laboratórios (ou o aviso de lista vazia) e coloca no `#lista-laboratorios` com `textContent` |
+| `atualizarTela()` | nada | Chama `atualizarLaboratorios()` |
+
+A última linha do arquivo é a primeira exibição: `atualizarLaboratorios();`.
+
+#### Dicas (sem a resposta)
+
+- A lista `laboratorios` veio do `dados.js`, que já rodou o `carregarDados()`.
+- É o mesmo laço de montar texto do CP5; só o destino mudou: no lugar do `alert`, o `textContent` do `<pre>` (13.5). Compare com a `mostrarLivros` do 13.8.
+
+#### Exemplo de execução
+
+```
+Id 1 - Eletrotécnica - 20 lugares
+Id 2 - Informática - 30 lugares
+Id 3 - Radiologia - 15 lugares
+Id 4 - Segurança no trabalho - 25 lugares
+Id 5 - Enfermagem - 20 lugares
 ```
 
-O `laboratorios` veio do `dados.js`, que já rodou o `carregarDados()`. É o mesmo laço de montar texto do CP5; só o destino mudou: no lugar do `alert`, o `textContent` do `<pre>`. Esta seção não tem botões, então não tem `addEventListener`.
+#### Casos de teste
 
-**O M1 está pronto quando:**
+| Situação | Resultado esperado |
+|---|---|
+| Abrir a página com os dados iniciais | Os 5 laboratórios acima, um por linha, sem erro no console |
+| No console: `laboratorios = []; atualizarTela()` | `Nenhum laboratório. Importe o laboratorios.csv.` |
+| Depois do caso anterior, apertar F5 | Os 5 laboratórios de novo (nada foi salvo) |
 
-- [ ] a página mostra os 5 laboratórios, um por linha, sem erro no console;
-- [ ] no console, `laboratorios = []; atualizarTela()` mostra "Nenhum laboratório. Importe o laboratorios.csv." (depois, F5 volta ao normal, porque nada foi salvo).
+#### Guardar no repositório da turma
 
 ```bash
 git add .
@@ -624,191 +662,85 @@ git push
 
 ### M2 · Cursos: o CRUD em formulário
 
-O HTML entregue tem: o formulário `#form-curso` (sigla e nome) para cadastrar; o select `#curso-escolhido`, os campos "Nova sigla" e "Novo nome" e os botões **Alterar** e **Excluir**; o campo de busca com **Buscar** e **Mostrar todos**; um `<p id="msg-cursos">` para os avisos e um `<pre id="lista-cursos">` para a lista. Escreva `m2-cursos/cursos.js`, em partes.
+#### O que a tela faz
 
-**Parte 1. Mostrar.** Duas funções de apoio (`mostrarMensagem` e a `adicionarOpcao` do 13.4), o texto de um curso e a `atualizarCursos`, que mostra a lista e monta o select:
+É o CRUD de cursos do CP5, agora com formulário. As **regras** são as mesmas. Escreva `m2-cursos/cursos.js`.
 
-```javascript
-function mostrarMensagem(seletor, texto) {
-    document.querySelector(seletor).textContent = texto;
-}
+1. Ao abrir, mostra a lista de cursos no `#lista-cursos` (formato `Id 3 - DSI - Desenvolvimento de sistemas`) e monta o select `#curso-escolhido` (texto da opção: `DSI - Desenvolvimento de sistemas`; `value`: o id).
+2. **Cadastrar** (formulário `#form-curso`, campos `#curso-sigla` e `#curso-nome`). Confere, nesta ordem:
+   - a sigla tem de 2 a 4 letras: senão, `A sigla deve ter de 2 a 4 letras.`;
+   - a sigla não existe: senão, `A sigla ADM já existe.` (sigla em maiúsculas);
+   - o nome não está vazio: senão, `O nome é obrigatório.`
+   
+   Passou? O curso ganha `id` com `proximoId(cursos)` e sigla em maiúsculas. O formulário é limpo e aparece `Cadastrado: Id 11 - DSW - Desenvolvimento Web`.
+3. **Alterar** (botão `#btn-alterar-curso`, campos `#curso-nova-sigla` e `#curso-novo-nome`). Muda o curso escolhido no select. **Em branco = mantém**; o id nunca muda. Confere a sigla só se ela foi preenchida (as mesmas duas mensagens do cadastro; a sigla atual do próprio curso não conta como repetida). Termina com `Alterado: Id 11 - DSW - Desenvolvimento Web para Internet`.
+4. **Excluir** (botão `#btn-excluir-curso`). Curso com turma não pode ser excluído: `O curso ADM tem turmas e não pode ser excluído.` Sem turma, pede confirmação (`Excluir o curso DSW - Desenvolvimento Web?`) e, se a pessoa aceitar, apaga e mostra `Curso excluído com sucesso.`
+5. Alterar ou excluir sem nenhum curso no select: `Escolha um curso.`
+6. **Buscar** (campo `#curso-busca`, botão `#btn-buscar-curso`): mostra só os cursos com a **sigla igual** ou **parte do nome**, sem diferença de maiúsculas. Nada encontrado: `Nenhum curso encontrado.` A busca não altera a lista `cursos`.
+7. **Mostrar todos** (botão `#btn-todos-cursos`): limpa o campo de busca e mostra a lista inteira.
+8. Toda mudança (cadastrar, alterar, excluir) salva no navegador, atualiza o Set de siglas, limpa os campos de alterar e mostra a lista e o select de novo.
+9. As mensagens aparecem no `<p id="msg-cursos">`.
 
-function textoDoCurso(curso) {
-    return "Id " + curso.id + " - " + curso.sigla + " - " + curso.nome;
-}
+#### Funções que o seu código precisa ter
 
-function mostrarCursos(lista) {
-    let texto = "";
-    for (let i = 0; i < lista.length; i++) {
-        texto = texto + textoDoCurso(lista[i]) + "\n";
-    }
-    if (texto === "") {
-        texto = "Nenhum curso encontrado.";
-    }
-    document.querySelector("#lista-cursos").textContent = texto;
-}
+| Função | Recebe | Devolve / faz |
+|---|---|---|
+| `mostrarMensagem(seletor, texto)` | o seletor (`"#msg-cursos"`) e o texto | Coloca o texto no elemento com `textContent` |
+| `adicionarOpcao(select, valor, texto)` | o select, o `value` e o texto | Cria uma `<option>` (13.4) |
+| `textoDoCurso(curso)` | um curso | `"Id 3 - DSI - Desenvolvimento de sistemas"` |
+| `mostrarCursos(lista)` | uma lista de cursos | Mostra a lista no `#lista-cursos`, ou `Nenhum curso encontrado.` |
+| `atualizarCursos()` | nada | Mostra todos os cursos e monta o select `#curso-escolhido` de novo |
+| `atualizarTela()` | nada | Chama `atualizarCursos()` |
+| `concluirCurso(mensagem)` | a mensagem final | `atualizarSiglas()`, `salvarDados()`, limpa os campos de alterar, `atualizarTela()` e mostra a mensagem |
+| `cadastrarCurso(evento)` | o evento do `submit` | Regra 2 |
+| `alterarCurso()` | nada | Regra 3 |
+| `excluirCurso()` | nada | Regra 4 |
+| `buscarCurso()` | nada | Regra 6 |
+| `mostrarTodosOsCursos()` | nada | Regra 7 |
 
-// Lista e <select> de cursos desta seção
-function atualizarCursos() {
-    mostrarCursos(cursos);
-    let select = document.querySelector("#curso-escolhido");
-    select.textContent = "";   // apaga as opções antigas
-    for (let i = 0; i < cursos.length; i++) {
-        adicionarOpcao(select, cursos[i].id, cursos[i].sigla + " - " + cursos[i].nome);
-    }
-}
+No fim do arquivo: os cinco `addEventListener` (o formulário com `"submit"`, os botões com `"click"`) e a primeira chamada `atualizarCursos();`.
 
-function atualizarTela() {
-    atualizarCursos();
-}
+#### Dicas (sem a resposta)
+
+- O [`exemplos/livros-crud/`](exemplos/livros-crud/) tem o mesmo formato, com livros: leia o 13.8 antes de começar.
+- As regras já existem no `regras.js`: `siglaValida`, `siglaJaExiste(sigla, siglaAtual)` e `cursoTemTurma`. Não escreva de novo.
+- Sem `atualizarSiglas()` na `concluirCurso`, uma sigla recém-cadastrada passa de novo no `siglaJaExiste`.
+- O objeto escolhido no select: `buscarPorId(cursos, Number(...value))` (13.4).
+- Na busca, a sigla compara com `===`; o nome, com `includes` (aula 10).
+
+#### Exemplo de execução
+
+```
+Sigla: dsw     Nome: Desenvolvimento Web     [Cadastrar curso]
+→ Cadastrado: Id 11 - DSW - Desenvolvimento Web
+
+Curso: DSW - Desenvolvimento Web   Nova sigla: (vazio)   Novo nome: Desenvolvimento Web para Internet   [Alterar]
+→ Alterado: Id 11 - DSW - Desenvolvimento Web para Internet
+
+Buscar: seg   [Buscar]
+→ Id 10 - SEG - Segurança no trabalho
 ```
 
-A `mostrarCursos` recebe a **lista** como parâmetro: ela mostra todos os cursos ou só os encontrados pela busca.
+#### Casos de teste
 
-**Parte 2. Concluir uma mudança.** Toda alteração (cadastrar, alterar, excluir) termina do mesmo jeito. Em vez de repetir quatro linhas em três funções, uma função só:
+| Ação | Resultado esperado |
+|---|---|
+| Cadastrar `dsw` / `Desenvolvimento Web` | `Cadastrado: Id 11 - DSW - Desenvolvimento Web`; o DSW aparece na lista e no select |
+| Cadastrar `adm` / `Qualquer` | `A sigla ADM já existe.` |
+| Cadastrar `A1` / `Teste` | `A sigla deve ter de 2 a 4 letras.` |
+| Cadastrar `ABCDE` / `Teste` | `A sigla deve ter de 2 a 4 letras.` |
+| Cadastrar `XYZ` / (vazio) | `O nome é obrigatório.` |
+| Escolher DSW, preencher só o novo nome, Alterar | O nome muda; a sigla e o id continuam |
+| Escolher DSW, nova sigla `adm`, Alterar | `A sigla ADM já existe.` |
+| Escolher ADM, Excluir | `O curso ADM tem turmas e não pode ser excluído.` |
+| Escolher DSW, Excluir, aceitar | Pede confirmação; `Curso excluído com sucesso.` |
+| Buscar `seg` | Só Segurança no trabalho |
+| Buscar `adm` | Só Administração |
+| Buscar `zzz` | `Nenhum curso encontrado.` |
+| Mostrar todos | A lista inteira; o campo de busca fica vazio |
+| Cadastrar um curso e apertar F5 | O curso continua lá; no console do M0, `siglaJaExiste("dsw", "")` dá `true` |
 
-```javascript
-// Salva no navegador, limpa os campos de alterar e mostra a lista de novo
-function concluirCurso(mensagem) {
-    atualizarSiglas();
-    salvarDados();
-    document.querySelector("#curso-nova-sigla").value = "";
-    document.querySelector("#curso-novo-nome").value = "";
-    atualizarTela();
-    mostrarMensagem("#msg-cursos", mensagem);
-}
-```
-
-O `atualizarSiglas()` remonta o Set `siglasCadastradas`: sem ele, uma sigla recém-cadastrada passaria de novo no `siglaJaExiste`.
-
-**Parte 3. Cadastrar.** As **mesmas regras** do CP5, agora lendo o formulário:
-
-```javascript
-function cadastrarCurso(evento) {
-    evento.preventDefault();   // sem isso a página recarrega
-    let sigla = document.querySelector("#curso-sigla").value.trim();
-    let nome = document.querySelector("#curso-nome").value.trim();
-
-    if (siglaValida(sigla) === false) {
-        mostrarMensagem("#msg-cursos", "A sigla deve ter de 2 a 4 letras.");
-        return;
-    }
-    if (siglaJaExiste(sigla, "")) {
-        mostrarMensagem("#msg-cursos", "A sigla " + sigla.toUpperCase() + " já existe.");
-        return;
-    }
-    if (nome === "") {
-        mostrarMensagem("#msg-cursos", "O nome é obrigatório.");
-        return;
-    }
-
-    let curso = { id: proximoId(cursos), sigla: sigla.toUpperCase(), nome: nome };
-    cursos.push(curso);
-    document.querySelector("#form-curso").reset();
-    concluirCurso("Cadastrado: " + textoDoCurso(curso));
-}
-```
-
-O `reset()` limpa os campos do formulário. Cada `if` com `return` é o "valida e para" do CP5: no lugar de perguntar de novo, mostra o aviso e espera o próximo envio.
-
-**Parte 4. Alterar e excluir.** O `escolherNaLista` virou o select `#curso-escolhido`. No alterar, vale a regra do CP5: **em branco = mantém**. O id nunca muda:
-
-```javascript
-// Altera só o que foi preenchido; o id não muda
-function alterarCurso() {
-    let curso = buscarPorId(cursos, Number(document.querySelector("#curso-escolhido").value));
-    if (curso === null) {
-        mostrarMensagem("#msg-cursos", "Escolha um curso.");
-        return;
-    }
-    let sigla = document.querySelector("#curso-nova-sigla").value.trim();
-    let nome = document.querySelector("#curso-novo-nome").value.trim();
-
-    if (sigla !== "" && siglaValida(sigla) === false) {
-        mostrarMensagem("#msg-cursos", "A sigla deve ter de 2 a 4 letras.");
-        return;
-    }
-    if (sigla !== "" && siglaJaExiste(sigla, curso.sigla)) {
-        mostrarMensagem("#msg-cursos", "A sigla " + sigla.toUpperCase() + " já existe.");
-        return;
-    }
-    if (sigla !== "") {
-        curso.sigla = sigla.toUpperCase();
-    }
-    if (nome !== "") {
-        curso.nome = nome;
-    }
-    concluirCurso("Alterado: " + textoDoCurso(curso));
-}
-```
-
-O excluir confere o vínculo (`cursoTemTurma`, a "chave estrangeira feita à mão") e pede confirmação antes do `splice`:
-
-```javascript
-// Regra: curso com turma não pode ser excluído
-function excluirCurso() {
-    let curso = buscarPorId(cursos, Number(document.querySelector("#curso-escolhido").value));
-    if (curso === null) {
-        mostrarMensagem("#msg-cursos", "Escolha um curso.");
-        return;
-    }
-    if (cursoTemTurma(curso.id)) {
-        mostrarMensagem("#msg-cursos", "O curso " + curso.sigla + " tem turmas e não pode ser excluído.");
-        return;
-    }
-    if (confirm("Excluir o curso " + curso.sigla + " - " + curso.nome + "?")) {
-        cursos.splice(cursos.indexOf(curso), 1);
-        concluirCurso("Curso excluído com sucesso.");
-    }
-}
-```
-
-O `confirm` continua: ele é a forma mais simples de perguntar "tem certeza?" antes de apagar.
-
-**Parte 5. Buscar.** Por sigla exata ou parte do nome, sem diferença de maiúsculas, como no CP5. A busca **não** altera a lista `cursos`: ela monta uma lista nova e entrega para a `mostrarCursos`:
-
-```javascript
-// Busca por sigla ou parte do nome
-function buscarCurso() {
-    let procurado = document.querySelector("#curso-busca").value.trim().toLowerCase();
-    let encontrados = [];
-    for (let i = 0; i < cursos.length; i++) {
-        let achouNaSigla = cursos[i].sigla.toLowerCase() === procurado;
-        let achouNoNome = cursos[i].nome.toLowerCase().includes(procurado);
-        if (achouNaSigla || achouNoNome) {
-            encontrados.push(cursos[i]);
-        }
-    }
-    mostrarCursos(encontrados);
-}
-
-function mostrarTodosOsCursos() {
-    document.querySelector("#curso-busca").value = "";
-    mostrarCursos(cursos);
-}
-```
-
-**Parte 6. Ligar os botões e mostrar a primeira vez.** O formulário usa `"submit"`; os outros botões, `"click"`:
-
-```javascript
-// addEventListener recebe o NOME da função que vai rodar (sem parênteses)
-document.querySelector("#form-curso").addEventListener("submit", cadastrarCurso);
-document.querySelector("#btn-alterar-curso").addEventListener("click", alterarCurso);
-document.querySelector("#btn-excluir-curso").addEventListener("click", excluirCurso);
-document.querySelector("#btn-buscar-curso").addEventListener("click", buscarCurso);
-document.querySelector("#btn-todos-cursos").addEventListener("click", mostrarTodosOsCursos);
-
-atualizarCursos();
-```
-
-**O M2 está pronto quando:**
-
-- [ ] cadastrar `dsw` / `Desenvolvimento Web` mostra "Cadastrado: Id 11 - DSW - Desenvolvimento Web", e o DSW aparece na lista e no select;
-- [ ] cadastrar `adm` de novo é recusado ("A sigla ADM já existe."); `A1` e `ABCDE` também ("2 a 4 letras");
-- [ ] escolher DSW, digitar só o novo nome e clicar em Alterar muda o nome e mantém a sigla;
-- [ ] excluir ADM é recusado ("tem turmas"); excluir DSW pede confirmação e apaga;
-- [ ] buscar `seg` mostra Segurança no trabalho; buscar `adm` mostra Administração; "Mostrar todos" volta a lista inteira;
-- [ ] F5 não perde nada, e um curso cadastrado aparece também no console do M0 (`siglaJaExiste("dsw", "")`).
+#### Guardar no repositório da turma
 
 ```bash
 git add .
@@ -874,4 +806,5 @@ Regras:
 - Na tela, só `textContent`: `innerHTML` com dado digitado abre a porta para XSS;
 - Microprojeto = uma seção de tela. Ordem dos scripts: `comum/dados.js`, `comum/regras.js` e o `.js` da seção. As regras **devolvem** respostas; a seção mostra;
 - `.js` de seção: `atualizarX()`, `atualizarTela()`, `addEventListener`, primeira chamada;
+- CRUD em formulário: uma `concluirX()` para toda mudança; no alterar, em branco = mantém; no excluir, vínculo e `confirm`; a busca monta uma lista nova;
 - `localStorage` guarda texto; `JSON.stringify` para salvar e `JSON.parse` para ler; carregar ao abrir e salvar a cada alteração; **Map e Set não viram JSON**: salve as listas e monte os atalhos de novo.

@@ -432,7 +432,7 @@ Arquivos gerados pelo sistema: `reservas-semana-DD-MM.csv` (exportação) e `AAA
   - Ordem dos scripts: `dados.js` → `regras.js` → `tela.js` → seções → `.js` da tela.
 - `microprojetos/`: cada seção feita separada (aulas 13 a 16).
 - `prompt/`: a versão em `prompt`/`alert` (aulas 8 a 12).
-- `portugol/`: a versão em VisualG (aulas 4 a 7).
+- `portugol/`: as micro-entregas em VisualG (aulas 4 a 7).
 
 ## Extra (opcional)
 
@@ -455,7 +455,7 @@ Para ver como o README fica, abra o arquivo no VS Code e aperte `Ctrl+Shift+V` (
 
 ## 17.10 Extra opcional
 
-Terminou a integração, os testes e o README? Escolha **um** extra do [16.7 da aula 16](../aula-16-pratica-contexto-extra/README.md#167-extra-opcional-para-depois-da-integração) (busca avançada sem acento, turma ou professor em dois laboratórios no mesmo turno, reserva recorrente, resumo de ocupação). Os exemplos já usam os nomes do `app/`. O extra é **opcional**: ele não vale no lugar de nenhum item obrigatório, e um app integrado e testado sem extra vale mais que um app com extra e sem testes.
+Terminou a integração, os testes e o README? Escolha **um** extra do [16.7 da aula 16](../aula-16-pratica-contexto-extra/README.md#167-extra-opcional-para-depois-da-integração) (busca avançada sem acento, turma ou professor em dois laboratórios no mesmo turno, reserva recorrente, resumo de ocupação). O enunciado de cada extra já usa os nomes do `app/`. O extra é **opcional**: ele não vale no lugar de nenhum item obrigatório, e um app integrado e testado sem extra vale mais que um app com extra e sem testes.
 
 ## 17.11 Projeto da disciplina: o que fazemos hoje
 

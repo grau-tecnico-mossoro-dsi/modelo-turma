@@ -124,22 +124,22 @@ Leia assim: **`async` + `await` são a parte da receita**. Ler do disco não é 
 Na aula 3 você viu que o `.csv` é uma **tabela em texto**: uma linha por registro, colunas separadas por `;`, a primeira linha é o **cabeçalho**. Dois `split` desmontam a tabela:
 
 ```javascript
-let texto = "id;nome;capacidade\n1;Eletrotécnica;20\n2;Informática;30\n";
-let linhas = texto.trim().split("\n");   // ["id;nome;capacidade", "1;Eletrotécnica;20", "2;Informática;30"]
-let valores = linhas[2].split(";");      // ["2", "Informática", "30"]
+let texto = "id;titulo;exemplares\n1;Dom Casmurro;3\n2;O Cortiço;2\n";
+let linhas = texto.trim().split("\n");   // ["id;titulo;exemplares", "1;Dom Casmurro;3", "2;O Cortiço;2"]
+let valores = linhas[2].split(";");      // ["2", "O Cortiço", "2"]
 ```
 
 A ideia do `lerCsv` é usar o **cabeçalho como nome das propriedades**, com o `objeto[campo]` da aula 11:
 
 ```
-   linhas[0]  "id;nome;capacidade"   ── split(";") ──►  colunas = ["id", "nome", "capacidade"]
-   linhas[2]  "2;Informática;30"     ── split(";") ──►  valores = ["2", "Informática", "30"]
+   linhas[0]  "id;titulo;exemplares"   ── split(";") ──►  colunas = ["id", "titulo", "exemplares"]
+   linhas[2]  "2;O Cortiço;2"          ── split(";") ──►  valores = ["2", "O Cortiço", "2"]
 
                 registro[colunas[0]] = valores[0]   →  registro["id"]         = "2"
-                registro[colunas[1]] = valores[1]   →  registro["nome"]       = "Informática"
-                registro[colunas[2]] = valores[2]   →  registro["capacidade"] = "30"
+                registro[colunas[1]] = valores[1]   →  registro["titulo"]     = "O Cortiço"
+                registro[colunas[2]] = valores[2]   →  registro["exemplares"] = "2"
 
-                registro = { id: "2", nome: "Informática", capacidade: "30" }
+                registro = { id: "2", titulo: "O Cortiço", exemplares: "2" }
 ```
 
 ```javascript
@@ -167,9 +167,9 @@ function lerCsv(texto) {
 - `linhas[0]` é o cabeçalho: vira a lista `colunas`;
 - `registro[colunas[c]] = valores[c]` é o `objeto[coluna] = valor` do desenho.
 
-O `lerCsv` é **genérico**: serve para `laboratorios.csv`, `cursos.csv`, `turmas.csv`, `professores.csv`, `reservas.csv` ou qualquer outro, porque não conhece as colunas de antemão. Ele as descobre no cabeçalho.
+O `lerCsv` é **genérico**: serve para `livros.csv`, `leitores.csv`, para os cinco `.csv` do projeto ou para qualquer outro, porque não conhece as colunas de antemão. Ele as descobre no cabeçalho.
 
-Repare que **todos os valores são texto** (`"30"`, não `30`). Converter é trabalho de quem chama, porque só ele sabe quais colunas são números (14.7).
+Repare que **todos os valores são texto** (`"2"`, não `2`). Converter é trabalho de quem chama, porque só ele sabe quais colunas são números (14.7).
 
 ## 14.6 Dos objetos para o texto: `gerarCsv`
 
@@ -200,7 +200,7 @@ Arquivos reais vêm do Excel, do Google Planilhas, do LibreOffice e do Bloco de 
 |---|---|---|
 | **`\r\n` do Windows** | No Windows, cada linha termina com `\r\n`. O `split("\n")` deixa um `\r` invisível no fim: `"30\r"` não é igual a `"30"` | `trim()` em **cada linha** |
 | **Linha vazia no fim** | Quase todo editor deixa um `\n` no fim; o `split` cria uma linha `""` e um registro vazio | `trim()` no **texto inteiro** e pular linha vazia |
-| **Cabeçalho** | A linha 0 não é um registro; tratada como dado, vira um laboratório chamado "nome" | Laço começando em `i = 1` |
+| **Cabeçalho** | A linha 0 não é um registro; tratada como dado, vira um livro chamado "titulo" | Laço começando em `i = 1` |
 | **Número como texto** | Tudo que vem do arquivo é texto: `"30" > "4"` é **falso** (comparação de texto) e `"2" + "3"` dá `"23"` | `Number()` nas colunas numéricas antes de guardar |
 | **Acentos quebrados** (`LaboratÃ³rio` ou `Laborat�rio`) | O arquivo foi lido ou salvo numa codificação diferente de UTF-8 | Na exportação, o BOM (`"\uFEFF"`) da receita; no Excel, salvar como **"CSV UTF-8"**; na leitura, `replace("\uFEFF", "")` |
 | **Separador diferente** | Planilhas em inglês (e alguns Google Planilhas) salvam com `,` em vez de `;` | Conferir no Bloco de Notas; trocar o separador ao salvar |
@@ -208,21 +208,41 @@ Arquivos reais vêm do Excel, do Google Planilhas, do LibreOffice e do Bloco de 
 
 A regra de ouro: **antes de culpar o código, abra o `.csv` no Bloco de Notas** (ou no VS Code) e olhe o texto de verdade.
 
-A conversão com `Number` fica numa função por arquivo. Exemplo para os laboratórios:
+A conversão com `Number` fica numa função por arquivo. Exemplo para os livros de uma biblioteca (`livros.csv`, com as colunas `id;titulo;autor;exemplares`):
 
 ```javascript
 // O que vem do .csv é TEXTO: os números precisam de Number()
-function importarLaboratorios(registros) {
-    laboratorios = [];
+function importarLivros(registros) {
+    livros = [];
     for (let i = 0; i < registros.length; i++) {
-        laboratorios.push({
+        livros.push({
             id: Number(registros[i].id),
-            nome: registros[i].nome,
-            capacidade: Number(registros[i].capacidade)
+            titulo: registros[i].titulo,
+            autor: registros[i].autor,
+            exemplares: Number(registros[i].exemplares)
         });
     }
 }
 ```
+
+Repare no `livros = [];` do começo: a importação **substitui** a lista inteira. O que estava antes some.
+
+**Um arquivo cita o outro.** Cada `.csv` é um arquivo separado. O `emprestimos.csv` diz "o livro 7 está com a Ana", mas quem garante que o livro 7 existe no `livros.csv`? Ninguém: o navegador não confere (num banco de dados, a chave estrangeira conferiria). Uma função de regra confere e **devolve** os avisos, sem mostrar nada:
+
+```javascript
+// Devolve um aviso para cada empréstimo que cita um livro que não existe
+function conferirEmprestimos() {
+    let avisos = [];
+    for (let i = 0; i < emprestimos.length; i++) {
+        if (buscarPorId(livros, emprestimos[i].livro) === null) {
+            avisos.push("Empréstimo " + emprestimos[i].id + ": livro " + emprestimos[i].livro + " não existe.");
+        }
+    }
+    return avisos;
+}
+```
+
+A tela mostra a lista com `avisos.join("\n")` num `<pre>`. O sistema **avisa, mas não recusa**: os arquivos podem chegar em qualquer ordem (os empréstimos antes dos livros, por exemplo).
 
 ## 14.8 Datas só para exibição: a receita `dataDoDia`
 
@@ -255,149 +275,64 @@ function textoDaSemana() {
 
 O **comprovante `.txt`** da reserva (`AAAAMMDDTHHMM-PROFESSOR.txt`, como `20261123T1430-CARLAMENDES.txt`) usa as mesmas ferramentas: `padStart` e `baixarArquivo`. Ele é do microprojeto M7 (nova reserva), na aula 16.
 
-## 14.9 Projeto da disciplina: microprojetos M3 e M4
+## 14.9 Projeto da disciplina: a entrega de hoje
 
-### Passo 0. As receitas no `comum/`
+**Hoje:** dois microprojetos. O **M3** importa os 5 `.csv` da pasta `dados/` e avisa os vínculos quebrados. O **M4** exporta as reservas da semana e restaura os dados iniciais. Antes, três trechos entram no `comum/`.
 
-Três trechos entram nos arquivos compartilhados do M0, porque mais de um microprojeto usa:
+### Passo 0. O que entra no `comum/`
+
+Mais de um microprojeto usa estes trechos. Por isso, eles vão para os arquivos compartilhados do M0:
 
 | Arquivo | O que acrescentar | Quem usa |
 |---|---|---|
 | `comum/dados.js` | a receita `baixarArquivo` (14.2), **antes** da última linha (`carregarDados();`) | M4 hoje e M7 (comprovante) na aula 16 |
 | `comum/regras.js` | a receita `dataDoDia` e a `textoDaSemana` (14.8), no fim | M4 hoje, M7 e M8 na aula 16 |
-| `comum/regras.js` | a `conferirVinculos` (M3, logo abaixo) | M3 hoje |
+| `comum/regras.js` | a `conferirVinculos()`, que **você escreve** (contrato no M3, logo abaixo) | M3 hoje |
 
 Teste no console do `comum/index.html`: `dataDoDia(1)` devolve a data da próxima segunda-feira, e `typeof baixarArquivo` devolve `"function"`.
 
 ### M3 · Importar os 5 `.csv`
 
+#### O que a tela faz
+
 O HTML entregue tem o campo `<input type="file" id="arquivos" accept=".csv" multiple>`, um `<p id="msg-importar">` para a mensagem e um `<pre id="avisos">` para os vínculos quebrados. Escreva `m3-importar/importar.js`.
 
-**Parte 1. Ler e converter.** Comece com a `mostrarMensagem` (a mesma do M2), o `lerCsv` (14.5) e uma função `importar...` para cada um dos **5 arquivos**. A dos laboratórios está no 14.7; as de cursos, turmas e professores seguem o mesmo formato:
+1. A pessoa escolhe um ou mais `.csv` (Ctrl + clique). Para cada arquivo, o programa lê o texto e transforma em registros com o `lerCsv` (14.5).
+2. O **nome** do arquivo decide qual lista é trocada: `laboratorios.csv`, `cursos.csv`, `turmas.csv`, `professores.csv` ou `reservas.csv`. Outro nome é ignorado.
+3. A importação **substitui** a lista inteira: o que estava antes some.
+4. As colunas numéricas passam por `Number()`. A **sigla** do curso e o **nome** da turma passam por `toUpperCase()`, como no cadastro. Assim, o Set de siglas e o "nome único" da turma continuam funcionando com um `.csv` escrito à mão.
+5. As reservas importadas ficam em **ordem de id** (a busca binária precisa disso). A fila (`listaDeEspera`) e a pilha (`historico`) ficam **vazias**: o desfazer e a espera das reservas antigas não fazem mais sentido.
+6. Depois de cada importação, os atalhos (Map e Sets) são montados de novo com `atualizarIndices()`.
+7. No fim: salva no navegador, mostra no `#msg-importar` a frase `Importados: cursos.csv (10) turmas.csv (10)` (nome e quantidade de registros de cada arquivo; `[ignorado: alunos.csv]` para nome desconhecido) e mostra os avisos de vínculo.
+8. Vínculo quebrado: o sistema **avisa, mas não recusa**. O `#avisos` mostra `ATENÇÃO: confira os arquivos.` e um aviso por linha. Sem aviso, o `#avisos` fica vazio.
 
-```javascript
-function importarCursos(registros) {
-    cursos = [];
-    for (let i = 0; i < registros.length; i++) {
-        cursos.push({ id: Number(registros[i].id), sigla: registros[i].sigla.toUpperCase(), nome: registros[i].nome });
-    }
-}
+#### Funções que o seu código precisa ter
 
-function importarTurmas(registros) {
-    turmas = [];
-    for (let i = 0; i < registros.length; i++) {
-        turmas.push({
-            id: Number(registros[i].id),
-            nome: registros[i].nome.toUpperCase(),
-            curso: Number(registros[i].curso),
-            alunos: Number(registros[i].alunos)
-        });
-    }
-}
+| Arquivo | Função | Recebe | Devolve / faz |
+|---|---|---|---|
+| `importar.js` | `mostrarMensagem(seletor, texto)` | seletor e texto | A mesma do M2 |
+| `importar.js` | `lerCsv(texto)` | o texto do arquivo | A lista de registros (14.5) |
+| `importar.js` | `importarLaboratorios(registros)` | os registros | Troca `laboratorios`: `id` e `capacidade` com `Number` |
+| `importar.js` | `importarCursos(registros)` | os registros | Troca `cursos`: `id` com `Number`, `sigla` em maiúsculas |
+| `importar.js` | `importarTurmas(registros)` | os registros | Troca `turmas`: `id`, `curso` e `alunos` com `Number`, `nome` em maiúsculas |
+| `importar.js` | `importarProfessores(registros)` | os registros | Troca `professores`: `id` com `Number` |
+| `importar.js` | `importarReservas(registros)` | os registros | Troca `reservas` (todas as colunas são números), ordena por id e esvazia `listaDeEspera` e `historico` |
+| `importar.js` | `importarPeloNome(nomeDoArquivo, registros)` | o nome do arquivo e os registros | Chama a importação certa e `atualizarIndices()`; devolve `true`. Nome desconhecido: devolve `false` e não muda nada |
+| `importar.js` | `mostrarAvisosDeVinculo()` | nada | Chama a `conferirVinculos()` e mostra o resultado no `#avisos` (regra 8) |
+| `regras.js` | `conferirVinculos()` | nada | Uma **lista** de avisos (texto). Vazia se está tudo certo |
 
-function importarProfessores(registros) {
-    professores = [];
-    for (let i = 0; i < registros.length; i++) {
-        professores.push({ id: Number(registros[i].id), nome: registros[i].nome });
-    }
-}
-```
+Os avisos da `conferirVinculos`, nesta ordem (primeiro as turmas, depois as reservas):
 
-A **sigla** do curso e o **nome** da turma passam por `toUpperCase()`, como no cadastro: assim o Set de siglas e o "nome único" da turma continuam funcionando com um `.csv` escrito à mão. A importação **substitui** a lista inteira (`cursos = [];` no começo): o que estava antes some.
+| Situação | Aviso |
+|---|---|
+| Turma de um curso que não existe | `Turma XYZ01: curso 99 não existe.` |
+| Reserva de um professor que não existe | `Reserva 3: professor 15 não existe.` |
+| Reserva de uma turma que não existe | `Reserva 3: turma 40 não existe.` |
+| Reserva de um laboratório que não existe | `Reserva 3: laboratório 9 não existe.` |
 
-As reservas têm dois cuidados a mais:
+#### A receita da leitura (entregue pronta)
 
-```javascript
-// As reservas importadas substituem as da semana: a fila e o
-// "desfazer" das reservas antigas não fazem mais sentido.
-function importarReservas(registros) {
-    reservas = [];
-    for (let i = 0; i < registros.length; i++) {
-        reservas.push({
-            id: Number(registros[i].id),
-            professor: Number(registros[i].professor),
-            turma: Number(registros[i].turma),
-            laboratorio: Number(registros[i].laboratorio),
-            dia: Number(registros[i].dia),
-            turno: Number(registros[i].turno)
-        });
-    }
-    // sort com comparador: a busca binária precisa das reservas em ordem de id
-    reservas.sort(function (a, b) {
-        return a.id - b.id;
-    });
-    listaDeEspera = [];
-    historico = [];
-}
-```
-
-**Parte 2. Escolher pelo nome do arquivo.** O **nome** do arquivo decide qual importação usar. Depois de qualquer importação, os atalhos (Map e Sets) são montados de novo a partir das listas:
-
-```javascript
-// Escolhe a importação pelo nome do arquivo. Devolve false se o nome não for conhecido.
-function importarPeloNome(nomeDoArquivo, registros) {
-    if (nomeDoArquivo === "laboratorios.csv") {
-        importarLaboratorios(registros);
-    } else if (nomeDoArquivo === "cursos.csv") {
-        importarCursos(registros);
-    } else if (nomeDoArquivo === "turmas.csv") {
-        importarTurmas(registros);
-    } else if (nomeDoArquivo === "professores.csv") {
-        importarProfessores(registros);
-    } else if (nomeDoArquivo === "reservas.csv") {
-        importarReservas(registros);
-    } else {
-        return false;
-    }
-    atualizarIndices();
-    return true;
-}
-```
-
-E o próximo id? Depois de importar, o próximo cadastro **não pode repetir** um id que já existe. O `proximoId(lista)` do M0 já resolve: ele procura o maior id da lista **agora** e soma 1. É por isso que os contadores do CP5 saíram.
-
-**Parte 3. Avisar os vínculos quebrados.** Cada `.csv` é um arquivo separado, e um pode citar um id que **não existe** no outro: uma turma do curso 99, uma reserva do professor 15. O navegador não confere isso sozinho (num banco de dados, a chave estrangeira conferiria). A regra fica no `regras.js`, porque ela só **decide** e devolve uma lista de avisos:
-
-```javascript
-function conferirVinculos() {
-    let avisos = [];
-    for (let i = 0; i < turmas.length; i++) {
-        if (buscarPorId(cursos, turmas[i].curso) === null) {
-            avisos.push("Turma " + turmas[i].nome + ": curso " + turmas[i].curso + " não existe.");
-        }
-    }
-    for (let i = 0; i < reservas.length; i++) {
-        let reserva = reservas[i];
-        if (buscarPorId(professores, reserva.professor) === null) {
-            avisos.push("Reserva " + reserva.id + ": professor " + reserva.professor + " não existe.");
-        }
-        if (buscarPorId(turmas, reserva.turma) === null) {
-            avisos.push("Reserva " + reserva.id + ": turma " + reserva.turma + " não existe.");
-        }
-        if (buscarLaboratorio(reserva.laboratorio) === null) {
-            avisos.push("Reserva " + reserva.id + ": laboratório " + reserva.laboratorio + " não existe.");
-        }
-    }
-    return avisos;
-}
-```
-
-No `importar.js`, quem **mostra** os avisos:
-
-```javascript
-function mostrarAvisosDeVinculo() {
-    let avisos = conferirVinculos();
-    if (avisos.length === 0) {
-        document.querySelector("#avisos").textContent = "";
-    } else {
-        document.querySelector("#avisos").textContent = "ATENÇÃO: confira os arquivos.\n" + avisos.join("\n");
-    }
-}
-```
-
-O sistema **avisa, mas não recusa**: o professor pode importar as turmas agora e os cursos depois. Enquanto isso, a tela não quebra, porque as funções `nomeDaTurma`, `siglaDoCurso`... do `dados.js` mostram "(curso 99 não cadastrado)" no lugar do nome.
-
-**Parte 4. A receita da leitura e o evento.** Para cada arquivo escolhido: ler o texto (com `await`), transformar em registros e importar pelo nome. No fim, salvar no navegador e mostrar o resultado:
+Cole no fim do `importar.js`. Ela lê cada arquivo com `await` e usa as suas funções:
 
 ```javascript
 // [RECEITA] ler arquivos escolhidos: o "await" espera o arquivo terminar de carregar
@@ -424,12 +359,40 @@ document.querySelector("#arquivos").addEventListener("change", carregarArquivos)
 
 O M3 é uma seção de **ação**: ela não mostra nenhuma lista, então não tem `atualizarX()` nem `atualizarTela()`. Para ver o resultado da importação, abra o M1 ou o M2: eles carregam o `localStorage` ao abrir.
 
-**O M3 está pronto quando:**
+#### Dicas (sem a resposta)
 
-- [ ] escolher os 5 arquivos da pasta `dados/` (Ctrl + clique) mostra "Importados: cursos.csv (10) laboratorios.csv (5) professores.csv (4) reservas.csv (4) turmas.csv (10)" (a ordem pode mudar) e nenhum aviso;
-- [ ] um arquivo com outro nome (por exemplo, `alunos.csv` da aula) aparece como `[ignorado: alunos.csv]`;
-- [ ] depois de importar só o `cursos.csv` com uma linha a mais (`11;DSW;Desenvolvimento Web`), o DSW aparece no M2;
-- [ ] no console, `typeof reservas[0].id` devolve `"number"` (o `Number()` funcionou).
+- As cinco `importar...` seguem o formato da `importarLivros` do 14.7.
+- Ordenar as reservas por id: `sort` com comparador (aula 12).
+- `importarPeloNome` é uma cadeia de `if / else if` pelo nome do arquivo.
+- `conferirVinculos` segue o formato da `conferirEmprestimos` do 14.7. Use `buscarPorId` para cursos, professores e turmas, e `buscarLaboratorio` para os laboratórios.
+- E o próximo id depois de importar? O `proximoId(lista)` do M0 já resolve: ele procura o maior id da lista **agora**.
+
+#### Exemplo de execução
+
+```
+Escolher: cursos.csv  laboratorios.csv  professores.csv  reservas.csv  turmas.csv
+→ Importados: cursos.csv (10) laboratorios.csv (5) professores.csv (4) reservas.csv (4) turmas.csv (10)
+  (nenhum aviso)
+
+Escolher: turmas.csv com a linha 11;XYZ01;99;20 no fim
+→ Importados: turmas.csv (11)
+  ATENÇÃO: confira os arquivos.
+  Turma XYZ01: curso 99 não existe.
+```
+
+#### Casos de teste
+
+| Ação | Resultado esperado |
+|---|---|
+| Escolher os 5 arquivos da pasta `dados/` | `Importados:` com os 5 nomes e as quantidades 10, 5, 4, 4, 10 (a ordem pode mudar); nenhum aviso |
+| Escolher um arquivo com outro nome (`alunos.csv` da aula) | `Importados: [ignorado: alunos.csv]`; nada muda |
+| Importar só um `cursos.csv` com a linha `11;DSW;Desenvolvimento Web` a mais | `Importados: cursos.csv (11)`; o DSW aparece no M2 |
+| Importar um `cursos.csv` com a sigla `dsw` minúscula | No M2, a sigla aparece `DSW` |
+| No console, depois de importar: `typeof reservas[0].id` | `"number"` |
+| Importar um `turmas.csv` com a linha `11;XYZ01;99;20` | O aviso `Turma XYZ01: curso 99 não existe.` |
+| Importar um `.csv` salvo no Windows (`\r\n`) ou com BOM | Mesmo resultado do arquivo original |
+
+#### Guardar no repositório da turma
 
 ```bash
 git add .
@@ -439,71 +402,68 @@ git push
 
 ### M4 · Exportar as reservas e restaurar
 
-O HTML entregue tem os botões `#btn-exportar-reservas` e `#btn-restaurar` e um `<p id="msg-exportar">`. A **única** exportação do sistema é a das reservas da semana: laboratórios, cursos, turmas e professores não são exportados. O arquivo se chama `reservas-semana-DD-MM.csv`, em que `DD-MM` é a data da **segunda-feira** da semana seguinte. Escreva `m4-exportar-e-restaurar/exportar.js`:
+#### O que a tela faz
 
-```javascript
-function mostrarMensagem(seletor, texto) {
-    document.querySelector(seletor).textContent = texto;
-}
+O HTML entregue tem os botões `#btn-exportar-reservas` e `#btn-restaurar` e um `<p id="msg-exportar">`. Escreva `m4-exportar-e-restaurar/exportar.js`.
 
-// Lista de objetos -> texto .csv, só com as colunas pedidas
-function gerarCsv(lista, colunas) {
-    let texto = colunas.join(";") + "\n";
-    for (let i = 0; i < lista.length; i++) {
-        let valores = [];
-        for (let c = 0; c < colunas.length; c++) {
-            valores.push(lista[i][colunas[c]]);
-        }
-        texto = texto + valores.join(";") + "\n";
-    }
-    return texto;
-}
+1. A **única** exportação do sistema é a das reservas da semana. Laboratórios, cursos, turmas e professores não são exportados.
+2. **Exportar** baixa o arquivo `reservas-semana-DD-MM.csv`, em que `DD-MM` é a data da **segunda-feira** da semana seguinte (por exemplo, `reservas-semana-30-11.csv`).
+3. O arquivo tem as colunas `id;professor;turma;laboratorio;dia;turno`, as mesmas do `reservas.csv` de entrada e **na mesma ordem**. Assim, ele pode ser importado de novo no M3.
+4. As reservas saem em ordem de **dia e turno**. A lista `reservas` continua em ordem de id.
+5. Depois de exportar, mostra `Arquivo reservas-semana-30-11.csv gerado com 4 reservas.`
+6. **Restaurar** pede confirmação (`Apagar os dados salvos neste navegador e voltar aos dados de exemplo?`). Se a pessoa aceitar, volta aos dados iniciais e mostra `Dados iniciais restaurados.`
 
-// Ex.: reservas-semana-30-11.csv (a segunda-feira da semana seguinte)
-function nomeDoArquivoDeReservas() {
-    return "reservas-semana-" + dataDoDia(1).replace("/", "-") + ".csv";
-}
+#### Funções que o seu código precisa ter
 
-function exportarReservas() {
-    let colunas = ["id", "professor", "turma", "laboratorio", "dia", "turno"];
-    let nome = nomeDoArquivoDeReservas();
-    baixarArquivo(nome, gerarCsv(ordenarPorDiaETurno(reservas), colunas));   // bubble sort do regras.js
-    mostrarMensagem("#msg-exportar", "Arquivo " + nome + " gerado com " + reservas.length + " reservas.");
-}
+| Função | Recebe | Devolve / faz |
+|---|---|---|
+| `mostrarMensagem(seletor, texto)` | seletor e texto | A mesma do M2 |
+| `gerarCsv(lista, colunas)` | a lista e os nomes das colunas | O texto `.csv` (14.6) |
+| `nomeDoArquivoDeReservas()` | nada | `"reservas-semana-30-11.csv"` (com a data da próxima segunda-feira) |
+| `exportarReservas()` | nada | Regras 2 a 5 |
+| `restaurar()` | nada | Regra 6 |
 
-function restaurar() {
-    if (confirm("Apagar os dados salvos neste navegador e voltar aos dados de exemplo?")) {
-        restaurarDadosIniciais();
-        mostrarMensagem("#msg-exportar", "Dados iniciais restaurados.");
-    }
-}
+No fim do arquivo: um `addEventListener("click", ...)` para cada botão.
 
+#### Dicas (sem a resposta)
 
-document.querySelector("#btn-exportar-reservas").addEventListener("click", exportarReservas);
-document.querySelector("#btn-restaurar").addEventListener("click", restaurar);
+- A data vem da `dataDoDia(1)`. A barra de `"30/11"` vira hífen com `replace`, porque `/` não pode aparecer em nome de arquivo.
+- A ordem de dia e turno já existe: o bubble sort `ordenarPorDiaETurno` da aula 12, no `regras.js`. Ele devolve uma **cópia**.
+- Para baixar: a receita `baixarArquivo(nome, texto)` do `comum/dados.js`.
+- A `restaurarDadosIniciais` do M0 já existe: aqui ela ganha o botão e o `confirm`.
+
+#### Exemplo de execução
+
+`reservas-semana-30-11.csv` aberto no Bloco de Notas, com os dados iniciais:
+
+```
+id;professor;turma;laboratorio;dia;turno
+2;2;1;2;1;1
+3;3;8;5;2;2
+1;1;6;2;3;3
+4;4;7;1;4;3
 ```
 
-Quatro detalhes:
+#### Casos de teste
 
-- as colunas são as mesmas do `reservas.csv` de entrada, **na mesma ordem**: assim o arquivo exportado pode ser importado de novo no M3;
-- as reservas saem em ordem de dia e turno, com o bubble sort `ordenarPorDiaETurno` da aula 12 (que devolve uma **cópia**: a lista `reservas` continua em ordem de id);
-- a barra de `"30/11"` vira hífen, porque `/` não pode aparecer em nome de arquivo;
-- o "Restaurar dados iniciais" é o "botão de pânico" dos testes: a `restaurarDadosIniciais` do M0 já existia; aqui ela ganha o botão e o `confirm`.
+| Ação | Resultado esperado |
+|---|---|
+| Exportar com os dados iniciais | Baixa `reservas-semana-DD-MM.csv` com a data da próxima segunda-feira; mensagem com 4 reservas |
+| Abrir o arquivo no Bloco de Notas | Cabeçalho `id;professor;turma;laboratorio;dia;turno`; reservas na ordem 2, 3, 1, 4 (segunda de manhã, terça à tarde, quarta à noite, quinta à noite) |
+| Abrir o arquivo no Excel ou no Planilhas | Colunas separadas e sem acento quebrado |
+| No console, depois de exportar: `reservas[0].id` | 1 (a lista continua em ordem de id) |
+| Restaurar e cancelar o `confirm` | Nada muda |
+| Cadastrar um curso no M2, Restaurar e aceitar | `Dados iniciais restaurados.`; no M2 (F5), o curso novo sumiu |
 
-**O M4 está pronto quando:**
+**Teste de ida e volta (M2 + M3 + M4):** cadastre um curso no M2; importe `dados/cursos.csv` no M3 e veja o curso novo sumir (a importação **substitui** a lista); exporte as reservas no M4, restaure os dados iniciais, renomeie o arquivo exportado para `reservas.csv` e importe no M3: as 4 reservas voltam, sem aviso.
 
-- [ ] o botão baixa `reservas-semana-DD-MM.csv` com a data da próxima segunda-feira;
-- [ ] aberto no Bloco de Notas, o arquivo tem o cabeçalho `id;professor;turma;laboratorio;dia;turno` e as reservas na ordem 2, 3, 1, 4 (segunda de manhã, terça à tarde, quarta à noite, quinta à noite);
-- [ ] aberto no Excel ou no Planilhas, as colunas aparecem separadas e sem acento quebrado;
-- [ ] "Restaurar dados iniciais" pede confirmação e, depois dele, um curso cadastrado no M2 some.
+#### Guardar no repositório da turma
 
 ```bash
 git add .
 git commit -m "feat: exporta as reservas da semana e restaura os dados iniciais (M4)"
 git push
 ```
-
-**Teste de ida e volta (M2 + M3 + M4):** cadastre um curso no M2; importe `dados/cursos.csv` no M3 e veja o curso novo sumir (a importação **substitui** a lista); exporte as reservas no M4, restaure os dados iniciais, renomeie o arquivo exportado para `reservas.csv` e importe no M3: as 4 reservas voltam, sem aviso.
 
 ## 14.10 Erros comuns
 

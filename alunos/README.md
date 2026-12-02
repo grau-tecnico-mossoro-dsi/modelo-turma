@@ -17,7 +17,7 @@ Cada aluno tem **uma** pasta aqui, criada por ele na aula 3. Todo o seu trabalho
 alunos/joao-lucas/
 ├── README.md                     requisitos, algoritmo e, no fim, o README do projeto
 ├── dados/                        laboratorios.csv, cursos.csv… (aulas 3 e 4)
-├── portugol/reserva-laboratorio.alg   (aulas 4 a 7)
+├── portugol/                      aulas 4 a 7: uma micro-entrega .alg por aula
 ├── prompt/                       aulas 8 a 12: index.html copiado + o seu script.js
 ├── microprojetos/                aulas 13 a 16: as telas copiadas + os seus .js
 └── app/                          aulas 17 e 18: o projeto final

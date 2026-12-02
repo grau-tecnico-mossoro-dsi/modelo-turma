@@ -16,10 +16,10 @@ Cada aula tem a explicação com exemplos, exercícios em aula, o desafio para a
 | 01 | [Algoritmos e linguagens](aula-01-algoritmos-e-linguagens/README.md) | Requisitos olhando o app real + algoritmo de reservar | |
 | 02 | [Fluxogramas](aula-02-fluxogramas/README.md) | Fluxograma da reserva e do menu | |
 | 03 | [Terminal, Git e GitHub](aula-03-terminal-git-e-github/README.md) | Sua pasta no repositório da turma + `laboratorios.csv` e `cursos.csv` + primeiro Pull Request | CP1 |
-| 04 | [VisualG: variáveis, operadores e decisão](aula-04-visualg-variaveis-operadores-e-decisao/README.md) | Cadastro de uma turma e reserva simples (capacidade, sábado) | |
-| 05 | [VisualG: repetição e teste de mesa](aula-05-visualg-repeticao-e-teste-de-mesa/README.md) | Menu validado | |
-| 06 | [VisualG: vetores, matrizes e arquivo](aula-06-visualg-vetores-matrizes-e-arquivo/README.md) | Laboratórios em vetores e grade dia × turno | CP2 |
-| 07 | [VisualG: procedimentos e funções](aula-07-visualg-procedimentos-e-funcoes/README.md) | `.alg` organizado em procedimentos e funções | |
+| 04 | [VisualG: variáveis, operadores e decisão](aula-04-visualg-variaveis-operadores-e-decisao/README.md) | Micro-entrega: verificar uma reserva (capacidade, sábado) | |
+| 05 | [VisualG: repetição e teste de mesa](aula-05-visualg-repeticao-e-teste-de-mesa/README.md) | Micro-entrega: menu validado e pedidos da semana | |
+| 06 | [VisualG: vetores e matrizes](aula-06-visualg-vetores-e-matrizes/README.md) | Micro-entregas: laboratórios em vetores e grade dia × turno | CP2 |
+| 07 | [VisualG: procedimentos e funções](aula-07-visualg-procedimentos-e-funcoes/README.md) | Micro-entrega: regras da reserva em funções | |
 | 08 | [JS: primeiro contato, tipos e operadores](aula-08-js-primeiro-contato-tipos-e-operadores/README.md) | Cadastro e reserva simples em JS | |
 | 09 | [JS: decisões e laços](aula-09-js-decisoes-e-lacos/README.md) | Menu validado em JS | |
 | 10 | [JS: arrays e funções](aula-10-js-arrays-e-funcoes/README.md) | CRUD de cursos (arrays paralelos) | CP3 |

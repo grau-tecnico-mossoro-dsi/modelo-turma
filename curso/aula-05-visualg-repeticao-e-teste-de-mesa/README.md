@@ -1,6 +1,6 @@
 **Lógica de Programação** · Técnico em Desenvolvimento de Sistemas · Grau Técnico
 
-[← Anterior](../aula-04-visualg-variaveis-operadores-e-decisao/README.md) · [Índice do curso](../README.md) · [Próxima →](../aula-06-visualg-vetores-matrizes-e-arquivo/README.md)
+[← Anterior](../aula-04-visualg-variaveis-operadores-e-decisao/README.md) · [Índice do curso](../README.md) · [Próxima →](../aula-06-visualg-vetores-e-matrizes/README.md)
 
 ---
 
@@ -12,7 +12,7 @@
 - Usar **contador** e **acumulador**;
 - **Validar** a entrada com repetição: perguntar de novo até o dado ser válido;
 - Fazer o **teste de mesa** de um algoritmo, à mão e com o passo a passo do VisualG;
-- Programar o **menu principal validado** do projeto, com várias reservas seguidas contando as aceitas e as recusadas.
+- Entregar a micro-entrega do projeto: **menu validado** e vários pedidos de reserva seguidos, contando os aceitos e os recusados.
 
 ## 5.1 O problema: a mesma linha dez vezes
 
@@ -245,91 +245,61 @@ Lendo o código, o erro passa despercebido. Na tabela, ele salta aos olhos.
 2. Teste também os **limites**: o primeiro e o último valor válidos (1 e 60 no número de alunos) e os primeiros inválidos (0 e 61).
 3. Uma linha para cada mudança de variável. Não pule passos "óbvios": o erro costuma estar neles.
 
-## 5.8 Projeto da disciplina: o que fazemos hoje
+## 5.8 Projeto da disciplina: a entrega de hoje
 
-O projeto ganha o **menu principal validado** e passa a aceitar **várias reservas seguidas**, contando quantas foram **aceitas** e quantas foram **recusadas**. O arquivo completo está em [`exemplos/reserva-aula05.alg`](exemplos/reserva-aula05.alg).
+**Hoje:** `alunos/<sua-pasta>/portugol/aula05-pedidos-da-semana.alg`, um arquivo **novo**. Ele recebe **vários pedidos de reserva seguidos**, com um **menu validado**, e conta quantos foram **aceitos** e quantos foram **recusados**. Você pode copiar trechos do seu `aula04-verificar-reserva.alg` (os `escolha` de laboratório e de turno, por exemplo): o código é seu.
 
-**Passo 1: o menu validado.** As regras vêm do desafioCadastro (Lucas Carrilho, @devmagro): só aceita as opções do menu, sem 0 ou negativo; opção inválida **mostra o menu de novo**. São dois `repita`, um dentro do outro:
+### O que o programa faz
 
-```
-repita                                   // laço de FORA: até escolher Sair
-   repita                                // laço de DENTRO: até a opção ser válida
-      escreval("")
-      escreval("===== RESERVA DE LABORATÓRIOS =====")
-      escreval("Turma atual: ", nomeTurma, " (", alunos, " alunos)")
-      escreval("1 - Cadastrar turma")
-      escreval("2 - Nova reserva")
-      escreval("3 - Resumo da semana")
-      escreval("4 - Sair")
-      escreva("Opção: ")
-      leia(opcao)
-      se (opcao < 1) ou (opcao > 4) entao
-         escreval("Opção inválida. Escolha de 1 a 4.")
-      fimse
-   ate (opcao >= 1) e (opcao <= 4)
+1. Começa com uma turma pronta: **ADM09, com 28 alunos** (a mesma do `dados/turmas.csv`).
+2. Mostra o menu, com a turma atual no topo:
 
-   escolha opcao
-   caso 1
-      // cadastro de turma (passo 2)
-   caso 2
-      // nova reserva (passo 3)
-   caso 3
-      // resumo (passo 4)
-   fimescolha
-ate opcao = 4
-escreval("Até logo!")
-```
+   ```
+   ===== RESERVA DE LABORATÓRIOS =====
+   Turma atual: ADM09 (28 alunos)
+   1 - Trocar turma
+   2 - Nova reserva
+   3 - Resumo da semana
+   4 - Sair
+   Opção:
+   ```
 
-Compare com o Fluxograma 2 da aula 2: a "seta que volta" virou o `repita` de fora.
+3. **Menu validado** (regras do desafioCadastro, de Lucas Carrilho, @devmagro): só aceita as opções do menu, sem 0 ou negativo. Opção inválida mostra um aviso e **o menu de novo**. O programa só termina com a opção 4.
+4. **Trocar turma** lê o nome e o número de alunos. Dado inválido (nome vazio, alunos fora de 1 a 60) **pergunta de novo**.
+5. **Nova reserva** lê o laboratório (1 a 5), o dia (1 a 6) e o turno (1 a 3). Número fora da faixa **pergunta de novo**. Depois, confere as regras da aula 4:
+   - sábado só de manhã;
+   - a turma precisa caber.
 
-O programa começa com uma turma pronta, a **ADM09, com 28 alunos** (a mesma do `dados/turmas.csv`). A opção 1 troca a turma atual por outra.
-
-**Passo 2: o cadastro de turma com validação.** Cada regra da aula 4 vira um `repita`:
-
-```
-repita
-   escreva("Nome da turma (ex.: ADM09): ")
-   leia(nomeTurma)
-   se nomeTurma = "" entao
-      escreval("O nome da turma é obrigatório.")
-   fimse
-ate nomeTurma <> ""
-```
-
-Faça igual para o número de alunos (1 a 60), como na seção 5.6.
-
-**Passo 3: a reserva, com dois contadores.** Antes do menu, zere as duas variáveis:
-
-```
-aceitas <- 0
-recusadas <- 0
-```
-
-No `caso 2`, valide com `repita` o laboratório (1 a 5), o dia (1 a 6) e o turno (1 a 3): número fora da faixa **pergunta de novo**. Depois, confira as regras da reserva. Aqui é diferente: uma reserva que quebra uma regra **não** pergunta de novo; ela é **recusada** e conta como recusada:
-
-```
-se (dia = 6) e (turno <> 1) entao
-   escreval("Recusada: no sábado, só o turno da manhã.")
-   recusadas <- recusadas + 1
-senao
-   se alunos > capacidade entao
-      escreval("Recusada: a turma não cabe (", alunos, " alunos para ", capacidade, " lugares).")
-      recusadas <- recusadas + 1
-   senao
-      aceitas <- aceitas + 1
-      escreval("Reserva ", aceitas, " aceita: ", nomeTurma, " - ", nomeLab, " - dia ", dia, " - ", nomeDoTurno)
-      escreval("Lugares que sobram: ", capacidade - alunos)
-   fimse
-fimse
-```
-
-Repare na diferença: **dado inválido** (dia 7, turno 0) → pergunta de novo; **regra quebrada** (sábado à tarde, turma que não cabe) → reserva recusada.
+   Uma reserva que quebra uma regra **não** pergunta de novo: ela é **recusada** e conta como recusada. A aceita mostra o número dela, os dados e os lugares que sobram.
+6. **Resumo da semana** mostra as aceitas, as recusadas e o total de pedidos.
 
 Ainda **não** conferimos conflito de horário: com uma variável só não dá para lembrar quais dias e turnos estão ocupados. Isso chega na aula 6, com a **matriz** (a grade da semana).
 
-**Passo 4: o resumo** (`caso 3`) mostra `aceitas`, `recusadas` e o total de pedidos (`aceitas + recusadas`).
+### Dicas (sem a resposta)
 
-**Passo 5: o teste de mesa de 3 reservas.** A turma atual é a ADM09 (28 alunos). Antes de executar, preencha no caderno a tabela abaixo com estas entradas:
+- O menu precisa de **dois** `repita`, um dentro do outro. O de dentro repete até a opção ser válida (seção 5.6). O de fora repete até a opção ser Sair. Compare com o Fluxograma 2 da aula 2: a "seta que volta" é o `repita` de fora.
+- Os contadores `aceitas` e `recusadas` começam em 0 **antes** do menu (seção 5.3).
+- Repare na diferença: **dado inválido** (dia 7, turno 0) → pergunta de novo; **regra quebrada** (sábado à tarde, turma que não cabe) → reserva recusada.
+
+### Exemplo de execução (trecho)
+
+```
+Opção: 2
+Laboratório:
+1 Eletrotécnica (20) | 2 Informática (30) | 3 Radiologia (15)
+4 Segurança no trabalho (25) | 5 Enfermagem (20)
+2
+Dia: 1 Seg | 2 Ter | 3 Qua | 4 Qui | 5 Sex | 6 Sáb
+3
+Turno: 1 Manhã | 2 Tarde | 3 Noite
+3
+Reserva 1 aceita: ADM09 - Informática - dia 3 - Noite, 18h30 às 22h30
+Lugares que sobram: 2
+```
+
+### Teste de mesa de 3 reservas
+
+A turma atual é a ADM09 (28 alunos). **Antes** de executar, preencha no caderno a tabela abaixo com estas entradas:
 
 - `0` (opção inválida);
 - reserva 1: `2` (nova reserva), laboratório `2`, dia `3`, turno `3`;
@@ -342,19 +312,29 @@ Ainda **não** conferimos conflito de horário: com uma variável só não dá p
  ──────────────────┼───────┼─────────────┼────────────┼─────┼───────┼─────────┼───────────┼──────────────────────
  (início)          │   -   │      -      │     -      │  -  │   -   │    0    │     0     │
  0                 │   0   │      -      │     -      │  -  │   -   │    0    │     0     │ Opção inválida...
- 2, lab 2          │   2   │      2      │     30     │     │       │         │           │
- dia 3, turno 3    │       │             │            │  3  │   3   │    1    │     0     │ Reserva 1 aceita... sobram: 2
- 2, lab 3          │       │             │            │     │       │         │           │
+ 2, lab 2          │       │             │            │     │       │         │           │
  ...               │       │             │            │     │       │         │           │
 ```
 
 Complete as linhas que faltam. Repare no que acontece com o dia `7` na terceira reserva: ele conta como recusada? No fim, o resumo deve mostrar **1 aceita**, **2 recusadas** e **3 pedidos**. Depois, confira com o **F8** no VisualG.
 
-**Passo 6: commit.** Atualize o `alunos/<sua-pasta>/portugol/reserva-laboratorio.alg` no repositório da turma. Confira com `git branch` que você está na branch do CP2 (`<sua-pasta>/cp2`) e, de dentro da sua pasta:
+### Casos de teste
+
+| Entradas | Resultado esperado |
+|---|---|
+| Menu: `0`, `9`, `-1` | "Opção inválida" e o menu de novo, nas três |
+| Trocar turma: nome vazio, depois `ENF05` | Pergunta o nome de novo; aceita `ENF05` |
+| Trocar turma: alunos `0`, `61`, `18` | Pergunta de novo duas vezes; aceita `18` |
+| Reserva da turma ENF05 (18): lab `5`, dia `2`, turno `2` | Aceita, sobram 2 |
+| Reserva com laboratório `6` | Pergunta o laboratório de novo (não conta como recusada) |
+
+### Guardar no repositório da turma
+
+Confira com `git branch` que você está na branch do CP2 (`<sua-pasta>/cp2`) e, de dentro da sua pasta:
 
 ```
-git add portugol/reserva-laboratorio.alg
-git commit -m "feat: adiciona menu validado e varias reservas"
+git add portugol/aula05-pedidos-da-semana.alg
+git commit -m "feat: adiciona menu validado e pedidos da semana"
 git push
 ```
 
@@ -392,16 +372,16 @@ Coloque também a foto do teste de mesa na pasta `fluxogramas/` da sua pasta (ou
    escreval(x, " ", y)
    ```
 
-7. **(Projeto)** No resumo da semana (`caso 3`), mostre também o **percentual de reservas aceitas** com 1 casa decimal (aceitas / pedidos × 100). Cuidado com o caso em que nenhum pedido foi feito (não existe divisão por zero).
-8. **(Projeto)** **Menu de dias com `para`.** Na nova reserva, troque o `escreval` fixo dos dias por um `para d de 1 ate 6` com um `escolha d` dentro, que mostra `1 - Segunda`, `2 - Terça`, ... `6 - Sábado (só manhã)`, um por linha.
+7. **(Projeto)** No resumo da semana do seu `aula05-pedidos-da-semana.alg`, mostre também o **percentual de reservas aceitas** com 1 casa decimal (aceitas / pedidos × 100). Cuidado com o caso em que nenhum pedido foi feito (não existe divisão por zero).
+8. **(Projeto)** **Menu de dias com `para`.** Na nova reserva do `aula05-pedidos-da-semana.alg`, troque o `escreval` fixo dos dias por um `para d de 1 ate 6` com um `escolha d` dentro, que mostra `1 - Segunda`, `2 - Terça`, ... `6 - Sábado (só manhã)`, um por linha.
 
 ## 5.11 Desafio para a próxima aula
 
-**Média de alunos por reserva aceita.** No seu `alunos/<sua-pasta>/portugol/reserva-laboratorio.alg`:
+**Média de alunos por reserva aceita.** No seu `alunos/<sua-pasta>/portugol/aula05-pedidos-da-semana.alg`:
 
 1. Crie um **acumulador** `totalDeAlunos`, que começa em 0 antes do menu.
 2. Só quando a reserva é **aceita**, some nele os alunos da turma. Reserva recusada não entra na conta.
-3. No resumo da semana (`caso 3`), calcule e mostre a **média de alunos por reserva aceita** (`totalDeAlunos / aceitas`, numa variável `real`), com 1 casa decimal:
+3. No resumo da semana, calcule e mostre a **média de alunos por reserva aceita** (`totalDeAlunos / aceitas`, numa variável `real`), com 1 casa decimal:
 
    ```
    Reservas aceitas: 2
@@ -411,7 +391,7 @@ Coloque também a foto do teste de mesa na pasta `fluxogramas/` da sua pasta (ou
    ```
 
 4. Se ainda não houver reserva aceita, o resumo mostra "Nenhuma reserva aceita" (sem dividir por zero).
-5. Faça o **teste de mesa** com as 3 reservas da seção 5.8 e mais esta: cadastre a turma `ENF05` com `18` alunos (opção 1) e reserve o laboratório `5` (Enfermagem), dia `2`, turno `2`. O resumo precisa bater com o exemplo acima: (28 + 18) / 2 = 23.0. Commit e push na branch do CP2.
+5. Faça o **teste de mesa** com as 3 reservas da seção 5.8 e mais esta: troque a turma para `ENF05` com `18` alunos (opção 1) e reserve o laboratório `5` (Enfermagem), dia `2`, turno `2`. O resumo precisa bater com o exemplo acima: (28 + 18) / 2 = 23.0. Commit e push na branch do CP2.
 
 ## 5.12 Resumo
 
@@ -421,4 +401,4 @@ Coloque também a foto do teste de mesa na pasta `fluxogramas/` da sua pasta (ou
 - **Contador** soma 1 ("quantos?"); **acumulador** soma valores ("quanto no total?"); os dois recebem o valor inicial **antes** do laço;
 - **Validação:** `repita` + `leia` + aviso no `se` + condição de válido no `ate`;
 - **Teste de mesa:** uma coluna por variável, uma linha por passo; no VisualG, **F8** executa passo a passo;
-- No projeto: menu validado (dois `repita`), cadastro de turma e reserva validados, contadores de reservas aceitas e recusadas.
+- No projeto: `aula05-pedidos-da-semana.alg`, com menu validado (dois `repita`), troca de turma e reserva validadas e contadores de reservas aceitas e recusadas.

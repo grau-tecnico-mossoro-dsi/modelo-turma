@@ -330,334 +330,241 @@ Regra do curso: dados do sistema (os arrays) são globais; todo o resto (contado
 
 ## 10.10 Funções pequenas que respondem perguntas
 
-O desafio da aula 9 (só dígitos) vira a primeira função do projeto. Ela recebe um texto e responde `true` ou `false`. Junto com ela, uma função para a faixa:
+Uma **função de pergunta** recebe um valor e responde `true` ou `false`. Ela **não pergunta nada ao usuário** e **não mostra nada**. **Exemplo da biblioteca da escola:** cada estante tem uma sigla de 3 letras maiúsculas, como `HIS` (história) ou `MAT` (matemática).
 
 ```javascript
-function somenteDigitos(texto) {
+function somenteMaiusculas(texto) {
     if (texto === "") {
         return false;
     }
     for (let i = 0; i < texto.length; i++) {
         let letra = texto[i];
-        if (letra < "0" || letra > "9") {
+        if (letra < "A" || letra > "Z") {
             return false;
         }
     }
     return true;
 }
 
-function estaNaFaixa(numero, minimo, maximo) {
-    return numero >= minimo && numero <= maximo;
+function temTamanho(texto, tamanho) {
+    return texto.length === tamanho;
 }
 ```
 
-As duas **não perguntam nada ao usuário** e **não mostram nada**: só recebem um valor e respondem. Por isso são fáceis de testar no console (F12):
+Repare no `return false` dentro do laço: na primeira letra errada, a função já responde e termina. O `return true` só acontece depois de olhar **todas** as letras.
+
+Como não perguntam nem mostram nada, as duas são fáceis de testar no console (F12):
 
 ```javascript
-somenteDigitos("25")        // true
-somenteDigitos("2a")        // false
-somenteDigitos("")          // false
-estaNaFaixa(70, 1, 60)      // false
-estaNaFaixa(30, 1, 60)      // true
+somenteMaiusculas("HIS")       // true
+somenteMaiusculas("His")       // false
+somenteMaiusculas("")          // false
+temTamanho("HIS", 3)           // true
+temTamanho("HIST", 3)          // false
 ```
 
 Quem **pergunta** e **insiste** continua sendo o `do...while` da aula 9. A diferença é que agora o `if` lê como uma frase:
 
 ```javascript
-let alunos = 0;
+let sigla = "";
 let cancelou = false;
 do {
-    let resposta = prompt("Número de alunos (1 a 60):");
+    let resposta = prompt("Sigla da estante (3 letras maiúsculas, ex.: HIS):");
     if (resposta === null) {
         cancelou = true;
-    } else if (somenteDigitos(resposta.trim()) === false) {
-        alert("Digite apenas números inteiros.");
-    } else if (estaNaFaixa(Number(resposta), 1, 60) === false) {
-        alert("O número de alunos deve ser de 1 a 60.");
+    } else if (somenteMaiusculas(resposta.trim()) === false) {
+        alert("Use só letras maiúsculas, sem acento.");
+    } else if (temTamanho(resposta.trim(), 3) === false) {
+        alert("A sigla tem 3 letras.");
     } else {
-        alunos = Number(resposta);
+        sigla = resposta.trim();
     }
-} while (alunos === 0 && cancelou === false);
+} while (sigla === "" && cancelou === false);
 ```
 
-Leia a condição do laço em voz alta: "repita enquanto **ainda não tenho** o número de alunos **e** o usuário **não cancelou**". O próprio `0` serve de sinal de "ainda não tenho", porque 0 nunca é um número de alunos válido.
+Leia a condição do laço em voz alta: "repita enquanto **ainda não tenho** a sigla **e** o usuário **não cancelou**". O próprio `""` serve de sinal de "ainda não tenho", porque uma sigla vazia nunca é válida.
 
 ```
-   prompt ──► null? ──── sim ──► cancelou = true ─────────────────┐
-                │                                                  │
-               não                                                 │
-                ▼                                                  │
-        somenteDigitos? ── não ──► alert("Digite apenas números") ─┤
-                │                                                  │
-               sim                                                 ▼
-                ▼                                            alunos === 0
-         estaNaFaixa? ──── não ──► alert("de 1 a 60") ────► e não cancelou?
-                │                                            │          │
-               sim                                          sim        não
-                ▼                                            │          │
-          alunos = Number(resposta) ─────────────────────────┘          ▼
-                                                           (volta ao prompt)  segue o código
+   prompt ──► null? ──── sim ──► cancelou = true ────────────────────┐
+                │                                                     │
+               não                                                    │
+                ▼                                                     │
+      somenteMaiusculas? ── não ──► alert("Use só letras...") ───────┤
+                │                                                     │
+               sim                                                    ▼
+                ▼                                               sigla === ""
+          temTamanho? ──── não ──► alert("A sigla tem 3 letras") ► e não cancelou?
+                │                                               │          │
+               sim                                             sim        não
+                ▼                                               │          │
+          sigla = resposta.trim() ──────────────────────────────┘          ▼
+                                                       (volta ao prompt)  segue o código
 ```
 
 É o "dividir para conquistar" da aula 7: cada função resolve um problema **pequeno**. Uma função que perguntasse, validasse, repetisse e tratasse o Cancelar ao mesmo tempo faria quatro coisas; aqui cada parte tem o seu lugar.
 
-## 10.11 Projeto da disciplina: o que fazemos hoje
+No projeto de hoje (seção 10.11), você escreve duas funções de pergunta do mesmo jeito: `somenteDigitos` (o desafio da aula 9, agora como função) e `estaNaFaixa`. A leitura com `do...while` e `cancelou` fica igual à de cima.
 
-Hoje o projeto chega ao **CP3**: o menu validado, o CRUD de **cursos** (cadastrar, listar, buscar, alterar, excluir) com os cursos em **arrays paralelos** e a lista dos **laboratórios**, tudo organizado em **funções**. A referência completa está em [`exemplos/projeto/script.js`](exemplos/projeto/script.js). O roteiro é o README que você escreveu na aula 7: cada procedimento/funcao do `.alg` vira uma `function`.
+## 10.11 Projeto da disciplina: a entrega de hoje
 
-Por que cursos? O laboratório é um **espaço físico**: a escola não cria um laboratório novo pelo sistema. Por isso os laboratórios só são **listados**. Quem muda de verdade são os cursos, as turmas e os professores. Hoje fazemos os cursos; turmas e professores entram na aula 11.
+Hoje o projeto chega ao **CP3**: o menu validado, o CRUD de **cursos** (cadastrar, listar, buscar, alterar, excluir) com os cursos em **arrays paralelos** e a lista dos **laboratórios**, tudo organizado em **funções**. O roteiro é o README que você escreveu na aula 7: cada procedimento ou função do `.alg` vira uma `function`.
 
-**Passo 1. Os dados em arrays**, no topo do `script.js`:
+**Hoje:** o seu `prompt/script.js` é reorganizado em funções. A turma da aula 9 sai por enquanto: ela volta na aula 11, junto com os professores e as reservas. As constantes da aula 8 podem ficar no topo.
 
-```javascript
-// Laboratórios são espaços físicos: o sistema só mostra, não cadastra.
-let nomesDosLaboratorios = ["Eletrotécnica", "Informática", "Radiologia", "Segurança no trabalho", "Enfermagem"];
-let capacidadesDosLaboratorios = [20, 30, 15, 25, 20];
+Por que cursos? O laboratório é um **espaço físico**: a escola não cria um laboratório novo pelo sistema. Por isso os laboratórios só são **listados**. Quem muda de verdade são os cursos, as turmas e os professores.
 
-let idsDosCursos = [1, 2, 3, 4, 5, 6, 7, 8, 9, 10];
-let siglasDosCursos = ["ADM", "BCV", "DSI", "EIC", "ELP", "ELT", "ENF", "FLB", "RAD", "SEG"];
-let nomesDosCursos = [
-    "Administração", "BCV", "Desenvolvimento de sistemas", "EIC", "ELP",
-    "Eletrotécnica", "Enfermagem", "FLB", "Radiologia", "Segurança no trabalho"
-];
-let proximoIdCurso = 11;
-```
+### Dados que o programa precisa conhecer
 
-São os cursos e laboratórios do app real da escola (os mesmos dos `.csv` da pasta `dados/`). A posição 0 dos três arrays de cursos é o mesmo curso (id 1, ADM, Administração). O **id** identifica o curso e nunca muda, mesmo que a sigla ou o nome mudem. O `proximoIdCurso` guarda o id que o próximo curso cadastrado vai receber.
+Os dados ficam em **arrays globais** (seção 10.9), com estes nomes:
 
-**Passo 2. As funções de pergunta** (seção 10.10) e a primeira **busca linear** do projeto:
+| Array | Conteúdo inicial |
+|---|---|
+| `nomesDosLaboratorios` | `"Eletrotécnica"`, `"Informática"`, `"Radiologia"`, `"Segurança no trabalho"`, `"Enfermagem"` |
+| `capacidadesDosLaboratorios` | `20`, `30`, `15`, `25`, `20` |
+| `idsDosCursos` | `1` a `10` |
+| `siglasDosCursos` | os 10 cursos da tabela abaixo |
+| `nomesDosCursos` | os 10 cursos da tabela abaixo |
 
-| Função | Recebe | Devolve |
+| id | Sigla | Nome |
 |---|---|---|
-| `somenteDigitos(texto)` | um texto | `true` se só tem dígitos (e não é vazio) |
-| `estaNaFaixa(numero, minimo, maximo)` | um número e a faixa | `true` se está dentro da faixa |
-| `siglaJaExiste(sigla, posicaoIgnorada)` | uma sigla e uma posição | `true` se **outra** posição já usa essa sigla |
+| 1 | ADM | Administração |
+| 2 | BCV | BCV |
+| 3 | DSI | Desenvolvimento de sistemas |
+| 4 | EIC | EIC |
+| 5 | ELP | ELP |
+| 6 | ELT | Eletrotécnica |
+| 7 | ENF | Enfermagem |
+| 8 | FLB | FLB |
+| 9 | RAD | Radiologia |
+| 10 | SEG | Segurança no trabalho |
 
-```javascript
-// Busca linear: alguma OUTRA posição já usa essa sigla?
-// posicaoIgnorada = -1 no cadastro; no alterar, é a posição do próprio curso.
-function siglaJaExiste(sigla, posicaoIgnorada) {
-    for (let i = 0; i < siglasDosCursos.length; i++) {
-        if (i !== posicaoIgnorada && siglasDosCursos[i] === sigla.toUpperCase()) {
-            return true;
-        }
-    }
-    return false;
-}
-```
+São os cursos e laboratórios do app real da escola (os mesmos dos `.csv` da pasta `dados/`). A posição 0 dos três arrays de cursos é o mesmo curso (id 1, ADM, Administração). O **id** identifica o curso e nunca muda, mesmo que a sigla ou o nome mudem. Uma variável `proximoIdCurso`, que começa em `11`, guarda o id do próximo curso cadastrado.
 
-**Busca linear** é olhar um por um, do começo ao fim, até achar. O `return true` sai da função assim que encontra; o `return false` só acontece depois de olhar **todos**. O `posicaoIgnorada` existe por causa do **alterar**: ao manter a sigla `ADM` do próprio curso ADM, ela não pode contar como repetida. No cadastro, passamos `-1`, uma posição que não existe. Teste as três funções no console antes de seguir: `siglaJaExiste("adm", -1)` dá `true`; `siglaJaExiste("adm", 0)` dá `false`.
+### O que o programa faz
 
-**Passo 3. Listas numeradas.** Funções separadas, cada uma com uma tarefa: uma **monta** o texto de um curso; outra **monta** a lista inteira; outra **mostra**. As duas primeiras usam `return`, porque o texto da lista será usado em mais de um lugar (listar, alterar e excluir).
+1. **Menu principal.** Repete até o usuário escolher Sair:
 
-```javascript
-function textoDoCurso(posicao) {
-    return siglasDosCursos[posicao] + " - " + nomesDosCursos[posicao];
-}
+   ```
+   RESERVA DE LABORATÓRIOS
 
-function listaDeCursos() {
-    let texto = "";
-    for (let i = 0; i < siglasDosCursos.length; i++) {
-        texto = texto + (i + 1) + ". " + textoDoCurso(i) + "\n";
-    }
-    return texto;
-}
+   1 - Cadastrar curso
+   2 - Listar cursos
+   3 - Buscar curso
+   4 - Alterar curso
+   5 - Excluir curso
+   6 - Listar laboratórios
+   7 - Sair
+   ```
 
-function listarCursos() {
-    if (siglasDosCursos.length === 0) {
-        alert("Nenhum curso cadastrado.");
-    } else {
-        alert("CURSOS\n\n" + listaDeCursos());
-    }
-}
-```
+   Aceita só dígitos (os espaços do começo e do fim são ignorados): letras, sinal, ponto ou vazio mostram "Digite apenas números.". Número fora de 1 a 7 mostra "Opção inválida. Escolha de 1 a 7.". Cancelar vale como Sair. Ao sair: "Até logo!".
+2. **Listar laboratórios.** Um `alert` com `LABORATÓRIOS` e a lista numerada: `1. Eletrotécnica - 20 lugares`.
+3. **Listar cursos.** Um `alert` com `CURSOS` e a lista numerada: `1. ADM - Administração`. Sem cursos: "Nenhum curso cadastrado.".
+4. **Cadastrar curso.** Lê a sigla e depois o nome, cada um até ser válido:
+   - sigla vazia: "A sigla é obrigatória.";
+   - sigla que já existe, sem diferenciar maiúsculas: "A sigla ADM já existe.";
+   - nome vazio: "O nome é obrigatório.";
+   - a sigla é guardada **em maiúsculas** (`dsw` vira `DSW`);
+   - Cancelar em qualquer leitura sai do cadastro **sem gravar nada**;
+   - no fim: "Curso cadastrado: DSW - Desenvolvimento web". O curso novo recebe o `proximoIdCurso`.
+5. **Buscar curso.** Lê o texto procurado (vazio: "Digite o que deseja procurar."). Um curso aparece se a **sigla** for igual ao texto **ou** se o **nome** contiver o texto, sem diferenciar maiúsculas. O resultado mantém o número da lista. Título do `alert`: `RESULTADO DA BUSCA`. Sem resultado: "Nenhum curso encontrado.".
+6. **Alterar curso.** O usuário escolhe o curso **pela lista numerada**. Depois, a nova sigla e o novo nome: **em branco mantém** o valor atual. A sigla nova não pode repetir a de **outro** curso, mas manter a própria sigla é aceito. O id não muda. No fim: "Curso alterado: DSW - Desenvolvimento web para a internet".
+7. **Excluir curso.** O usuário escolhe o curso pela lista numerada e **confirma** ("Excluir BCV - BCV?"). Só com OK o curso sai dos **três** arrays: "Curso excluído com sucesso.".
+8. **Escolher da lista** (alterar e excluir). A pergunta mostra a lista numerada. Letras: "Digite apenas números."; número fora da lista: "Escolha de 1 a 10." (o máximo é o tamanho da lista). Cancelar volta ao menu sem mudar nada.
 
-A `listarLaboratorios()` é o mesmo laço, com `nomesDosLaboratorios[i] + " - " + capacidadesDosLaboratorios[i] + " lugares"`.
+### Funções que o seu código precisa ter
 
-**Passo 4. `cadastrarCurso()`.** São duas leituras, uma embaixo da outra, no **mesmo formato** da seção 10.10. Uma única variável `cancelou` serve para as duas; depois de cada leitura, se o usuário cancelou, o `return;` sai do cadastro **sem gravar nada**:
+O nome, os parâmetros e o que a função devolve são **obrigatórios**: nas aulas 11 e 12, o código cresce a partir deles.
 
-```javascript
-function cadastrarCurso() {
-    let cancelou = false;
+| Função | Recebe | Devolve | O que faz |
+|---|---|---|---|
+| `somenteDigitos(texto)` | um texto | `true` ou `false` | `true` se o texto não é vazio e só tem dígitos |
+| `estaNaFaixa(numero, minimo, maximo)` | um número e a faixa | `true` ou `false` | `true` se o número está entre o mínimo e o máximo (inclusive) |
+| `siglaJaExiste(sigla, posicaoIgnorada)` | uma sigla e uma posição | `true` ou `false` | `true` se **outra** posição já usa essa sigla, sem diferenciar maiúsculas |
+| `textoDoCurso(posicao)` | uma posição | texto | `"ADM - Administração"` |
+| `listaDeCursos()` | nada | texto | A lista numerada, uma linha por curso |
+| `listarCursos()` | nada | nada | Mostra a lista (ou "Nenhum curso cadastrado.") |
+| `listarLaboratorios()` | nada | nada | Mostra a lista dos laboratórios |
+| `escolherCurso(pergunta)` | o texto da pergunta | posição ou `-1` | Mostra a pergunta com a lista e devolve a **posição** no array do curso escolhido (o número visto menos 1), ou `-1` se o usuário cancelar |
+| `cadastrarCurso()` | nada | nada | Item 4 |
+| `buscarCurso()` | nada | nada | Item 5 |
+| `alterarCurso()` | nada | nada | Item 6 |
+| `excluirCurso()` | nada | nada | Item 7 |
+| `menuPrincipal()` | nada | nada | Item 1. A chamada `menuPrincipal();` é a **única** linha fora das funções que executa algo |
 
-    let sigla = "";
-    do {
-        let resposta = prompt("Sigla do curso (ex.: ADM):");
-        if (resposta === null) {
-            cancelou = true;
-        } else if (resposta.trim() === "") {
-            alert("A sigla é obrigatória.");
-        } else if (siglaJaExiste(resposta.trim(), -1)) {
-            alert("A sigla " + resposta.trim().toUpperCase() + " já existe.");
-        } else {
-            sigla = resposta.trim().toUpperCase();
-        }
-    } while (sigla === "" && cancelou === false);
-    if (cancelou === true) {
-        return;
-    }
+As três primeiras são **funções de pergunta** (seção 10.10): não usam `prompt` nem `alert`.
 
-    // NOME: o mesmo bloco, só com "O nome é obrigatório."
+### Dicas (sem a resposta)
 
-    idsDosCursos.push(proximoIdCurso);
-    siglasDosCursos.push(sigla);
-    nomesDosCursos.push(nome);
-    proximoIdCurso = proximoIdCurso + 1;
-    alert("Curso cadastrado: " + sigla + " - " + nome);
-}
-```
+- A `somenteDigitos` é o desafio da aula 9 dentro de uma função. Ela tem o mesmo formato da `somenteMaiusculas` da seção 10.10, com `"0"` e `"9"` no lugar de `"A"` e `"Z"`.
+- Toda leitura que insiste usa o bloco `do...while` com `cancelou` da seção 10.10. Depois do bloco, se o usuário cancelou, um `return;` sai da função (seção 10.7).
+- **Busca linear** é olhar um por um, do começo ao fim, até achar. O `return true` sai assim que encontra; o `return false` só acontece depois de olhar **todos**.
+- O `posicaoIgnorada` existe por causa do **alterar**: ao manter a sigla `ADM` do próprio curso ADM, ela não pode contar como repetida. No cadastro, passe `-1`, uma posição que não existe.
+- O `push` e o `splice` são feitos nos **três** arrays de cursos, sempre juntos (seção 10.4).
+- Na busca, `toLowerCase()` e `includes` fazem a busca por parte do nome (seção 10.4).
+- O número que o usuário vê começa em 1; a posição no array começa em 0.
+- No menu, zere a `opcao` no começo de cada volta. Sem isso, a opção da volta anterior encerra o laço de dentro antes de perguntar.
+- No `estaNaFaixa` da escolha, o máximo é o tamanho da lista. Assim a mesma função serve com 10 ou com 11 cursos.
 
-Repare: a sigla é guardada **em maiúsculas** (`toUpperCase()`), então quem digita `dsw` grava `DSW`. E o `push` é feito nos **três** arrays, sempre juntos.
-
-**Passo 5. Escolher da lista: `escolherCurso`, `excluirCurso` e `alterarCurso`.** As regras do desafioCadastro: escolher **a partir da lista numerada**, **confirmar** e só então remover. Como alterar e excluir precisam escolher um curso, a escolha vira uma função que devolve a **posição** (ou `-1` se a pessoa cancelar). O número que o usuário vê começa em 1; a posição no array começa em 0:
-
-```javascript
-function escolherCurso(pergunta) {
-    let numero = 0;
-    let cancelou = false;
-    do {
-        let resposta = prompt(pergunta + "\n\n" + listaDeCursos());
-        if (resposta === null) {
-            cancelou = true;
-        } else if (somenteDigitos(resposta.trim()) === false) {
-            alert("Digite apenas números.");
-        } else if (estaNaFaixa(Number(resposta), 1, siglasDosCursos.length) === false) {
-            alert("Escolha de 1 a " + siglasDosCursos.length + ".");
-        } else {
-            numero = Number(resposta);
-        }
-    } while (numero === 0 && cancelou === false);   // repete enquanto não escolheu e não cancelou
-    if (cancelou === true) {
-        return -1;
-    }
-    return numero - 1;
-}
-
-function excluirCurso() {
-    if (siglasDosCursos.length === 0) {
-        alert("Nenhum curso cadastrado.");
-        return;
-    }
-    let posicao = escolherCurso("Qual curso deseja excluir?");
-    if (posicao === -1) {
-        return;
-    }
-    if (confirm("Excluir " + textoDoCurso(posicao) + "?")) {
-        // splice(posição, 1) remove 1 item; precisa ser feito nos 3 arrays
-        idsDosCursos.splice(posicao, 1);
-        siglasDosCursos.splice(posicao, 1);
-        nomesDosCursos.splice(posicao, 1);
-        alert("Curso excluído com sucesso.");
-    }
-}
-```
-
-Repare no argumento `siglasDosCursos.length` do `estaNaFaixa`: com 10 cursos, a faixa é de 1 a 10; com 11, de 1 a 11. A **mesma** função de pergunta serve, porque o máximo é um parâmetro.
-
-A `alterarCurso()` usa a mesma `escolherCurso("Qual curso deseja alterar?")` e depois pergunta a nova sigla e o novo nome. Regra do alterar: **em branco = mantém o valor atual**, e o **id não muda**. Na sigla, o `siglaJaExiste` recebe a `posicao` do próprio curso, para ele não "bater" com ele mesmo:
-
-```javascript
-let resposta = prompt("Nova sigla (em branco = manter " + siglasDosCursos[posicao] + "):");
-if (resposta === null) {
-    cancelou = true;
-} else if (resposta.trim() === "") {
-    sigla = siglasDosCursos[posicao];                 // em branco: mantém
-} else if (siglaJaExiste(resposta.trim(), posicao)) {
-    alert("A sigla " + resposta.trim().toUpperCase() + " já existe.");
-} else {
-    sigla = resposta.trim().toUpperCase();
-}
-```
-
-No fim, `siglasDosCursos[posicao] = sigla;` e `nomesDosCursos[posicao] = nome.trim();` trocam os valores **na mesma posição**. O código completo está em [`exemplos/projeto/script.js`](exemplos/projeto/script.js).
-
-**Passo 6. `buscarCurso()`.** O texto procurado é lido com o mesmo bloco da sigla (obrigatório, Cancelar sai) e guardado em minúsculas. O curso aparece no resultado se a **sigla** for igual ao texto **ou** se o **nome** contiver o texto: `"adm"` acha pela sigla, `"admin"` acha pelo nome. O resultado mantém o **número original** da lista (`i + 1`):
-
-```javascript
-for (let i = 0; i < siglasDosCursos.length; i++) {
-    let achouNaSigla = siglasDosCursos[i].toLowerCase() === procurado;
-    let achouNoNome = nomesDosCursos[i].toLowerCase().includes(procurado);
-    if (achouNaSigla || achouNoNome) {
-        resultado = resultado + (i + 1) + ". " + textoDoCurso(i) + "\n";
-    }
-}
-```
-
-**Passo 7. `menuPrincipal()`.** É o menu da aula 9 dentro de uma função: um laço que repete o menu e, dentro dele, o laço que valida a opção. Cancelar no menu vale como "Sair":
-
-```javascript
-function menuPrincipal() {
-    let textoDoMenu =
-        "RESERVA DE LABORATÓRIOS\n\n" +
-        "1 - Cadastrar curso\n" +
-        "2 - Listar cursos\n" +
-        "3 - Buscar curso\n" +
-        "4 - Alterar curso\n" +
-        "5 - Excluir curso\n" +
-        "6 - Listar laboratórios\n" +
-        "7 - Sair";
-    let opcao = 0;
-    do {
-        opcao = 0;
-        let cancelou = false;
-        do {
-            let resposta = prompt(textoDoMenu);
-            if (resposta === null) {
-                cancelou = true;
-            } else if (somenteDigitos(resposta.trim()) === false) {
-                alert("Digite apenas números.");
-            } else if (estaNaFaixa(Number(resposta), 1, 7) === false) {
-                alert("Opção inválida. Escolha de 1 a 7.");
-            } else {
-                opcao = Number(resposta);
-            }
-        } while (opcao === 0 && cancelou === false);
-        if (cancelou === true) {
-            opcao = 7;
-        }
-
-        switch (opcao) {
-            case 1:
-                cadastrarCurso();
-                break;
-            case 2:
-                listarCursos();
-                break;
-            case 3:
-                buscarCurso();
-                break;
-            case 4:
-                alterarCurso();
-                break;
-            case 5:
-                excluirCurso();
-                break;
-            case 6:
-                listarLaboratorios();
-                break;
-        }
-    } while (opcao !== 7);
-    alert("Até logo!");
-}
-
-menuPrincipal();      // a ÚNICA linha fora de funções que executa algo
-```
+### Exemplo de execução
 
 ```
-   do {                                   ◄── laço de FORA: repete o menu
-       opcao = 0;                             (zera para a próxima volta)
-       do {                               ◄── laço de DENTRO: valida a opção
-           prompt + somenteDigitos + estaNaFaixa
-       } while (opcao === 0 && cancelou === false);
-       switch (opcao) { ... }             ◄── executa a opção escolhida
-   } while (opcao !== 7);
+prompt   (menu)                                1
+prompt   Sigla do curso (ex.: ADM):            adm
+alert    A sigla ADM já existe.
+prompt   Sigla do curso (ex.: ADM):            dsw
+prompt   Nome do curso:                        (Enter)
+alert    O nome é obrigatório.
+prompt   Nome do curso:                        Desenvolvimento web
+alert    Curso cadastrado: DSW - Desenvolvimento web
+prompt   (menu)                                2
+alert    CURSOS
+
+         1. ADM - Administração
+         2. BCV - BCV
+         ...
+         10. SEG - Segurança no trabalho
+         11. DSW - Desenvolvimento web
+prompt   (menu)                                Cancelar
+alert    Até logo!
 ```
 
-O `opcao = 0;` no começo de cada volta é importante: sem ele, a `opcao` da volta anterior (por exemplo, `2`) já é diferente de 0, e o laço de dentro não pergunta nada.
+### Casos de teste
 
-**Passo 8. Testar (roteiro do CP3).** Menu com `0`, `9`, `abc`, ` 2` → recusados. Listar cursos (10) e laboratórios (5). Cadastrar com sigla vazia (recusa), sigla `adm` (recusa: "A sigla ADM já existe."), sigla `dsw` e nome vazio (recusa), depois nome "Desenvolvimento web": listar (11. DSW - Desenvolvimento web). Buscar `adm` (pela sigla) e `segur` (pelo nome). Alterar o 11 deixando a sigla em branco (mantém DSW) e trocando o nome. Excluir o 2, cancelar no `confirm` (nada muda); excluir de novo e confirmar; listar (o antigo 3 virou 2). Começar um cadastro e clicar em **Cancelar** no nome: nada é gravado. Cancelar no menu: "Até logo!".
+**Funções de pergunta.** Teste no console (F12) antes de seguir:
 
-**Passo 9. Commit e Pull Request do CP3.** Dentro de `alunos/joao-lucas/`, na branch `joao-lucas/cp3`:
+| Chamada | Esperado |
+|---|---|
+| `somenteDigitos("25")` | `true` |
+| `somenteDigitos("2a")` | `false` |
+| `somenteDigitos("")` | `false` |
+| `estaNaFaixa(70, 1, 60)` | `false` |
+| `estaNaFaixa(60, 1, 60)` | `true` |
+| `siglaJaExiste("adm", -1)` | `true` (cadastro de um ADM novo: recusa) |
+| `siglaJaExiste("adm", 0)` | `false` (alterar o próprio ADM mantendo a sigla: aceita) |
+| `textoDoCurso(2)` | `"DSI - Desenvolvimento de sistemas"` |
+
+**Roteiro do CP3.** Siga na ordem, com o programa recém-aberto:
+
+| Passo | O que fazer | Resultado esperado |
+|---|---|---|
+| 1 | Menu: `0`, `9`, `abc`, `-1`, `2.5`, vazio | Todos recusados: "Opção inválida. Escolha de 1 a 7." para `0` e `9`; "Digite apenas números." para o resto |
+| 2 | Listar cursos e listar laboratórios | 10 cursos; 5 laboratórios |
+| 3 | Cadastrar: sigla vazia, depois `adm` | "A sigla é obrigatória."; "A sigla ADM já existe." |
+| 4 | Cadastrar: sigla `dsw`, nome vazio, depois "Desenvolvimento web" | "O nome é obrigatório."; depois "Curso cadastrado: DSW - Desenvolvimento web" |
+| 5 | Listar cursos | `11. DSW - Desenvolvimento web` |
+| 6 | Buscar `adm`, depois `segur` | `1. ADM - Administração` (pela sigla); `10. SEG - Segurança no trabalho` (pelo nome) |
+| 7 | Buscar `xyz` | "Nenhum curso encontrado." |
+| 8 | Alterar o 11: sigla em branco, nome novo | A sigla continua DSW; o nome muda |
+| 9 | Alterar o 11: sigla `ADM`, depois Cancelar | "A sigla ADM já existe."; o Cancelar volta ao menu sem mudar nada |
+| 10 | Excluir o 2 e clicar em Cancelar no `confirm` | Nada muda |
+| 11 | Excluir o 2 e confirmar; listar | "Curso excluído com sucesso."; o antigo 3 (DSI) virou o 2 |
+| 12 | Alterar: na lista, `0`, depois `12`, depois Cancelar | Duas vezes "Escolha de 1 a 10." (agora são 10 cursos); nada muda |
+| 13 | Começar um cadastro e clicar em Cancelar no nome | Nada é gravado |
+| 14 | Cancelar no menu | "Até logo!" |
+
+### Guardar no repositório da turma
+
+Dentro de `alunos/joao-lucas/`, na branch `joao-lucas/cp3`:
 
 ```
 git add prompt/script.js

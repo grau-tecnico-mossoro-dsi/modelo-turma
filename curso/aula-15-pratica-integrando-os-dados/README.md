@@ -13,7 +13,7 @@
 - Reaproveitar a **estrutura** de um `.js` de seção (o padrão do M2) num problema parecido, sem copiar e colar às cegas;
 - **M5 Turmas** (`turmas.js`): curso escolhido num `<select>`, nome único, alunos de 1 a 60, a turma precisa continuar cabendo nos laboratórios que já reservou, exclusão bloqueada se tiver reserva;
 - **M6 Professores** (`professores.js`): nome completo, exclusão bloqueada se tiver reserva, **busca linear** por parte do nome e **ordem alfabética** com o selection sort do `regras.js`;
-- Conferir cada microprojeto com a lista **"Pronto quando"** e fazer **um commit para cada um**.
+- Conferir cada microprojeto com a tabela de **casos de teste** e fazer **um commit para cada um**.
 
 ## 15.1 Antes de começar (checklist)
 
@@ -58,134 +58,123 @@ As **regras** já existem: você escreveu todas no `regras.js` (M0), a partir do
 
 **Por que copiar o `mostrarMensagem` e o `adicionarOpcao` de novo?** Cada microprojeto é uma página separada e precisa ter tudo o que usa. Na aula 17, quando as seções forem juntadas numa tela só, essas cópias vão virar **uma só** (no `tela.js`). Por enquanto, copie.
 
-## 15.3 M5 Turmas (`turmas.js`)
+## 15.3 Projeto da disciplina: a entrega de hoje, parte 1 (M5 Turmas)
 
-Abra `microprojetos/m5-turmas/index.html` e leia o HTML **antes** de programar. Anote os `id`: `#form-turma`, `#turma-curso`, `#turma-nome`, `#turma-alunos`, `#turma-escolhida`, `#turma-novo-nome`, `#turma-novos-alunos`, `#btn-alterar-turma`, `#btn-excluir-turma`, `#msg-turmas` e `#lista-turmas`. Não mude nenhum: na aula 17 o mesmo `.js` vai funcionar na tela de cadastros, que tem os **mesmos** `id`.
+**Hoje:** `microprojetos/m5-turmas/turmas.js`, um arquivo **novo**. O professor entrega o HTML e o CSS (`microprojetos/m5-turmas/index.html`); você escreve só o `.js`, com as mesmas partes do seu M2 (seção 15.2).
 
-### Passo 1: mostrar (lista + dois `<select>`)
+Leia o HTML **antes** de programar. Os `id` abaixo são **obrigatórios**: na aula 17, o mesmo `.js` vai funcionar na tela de cadastros, que tem os **mesmos** `id`. Não mude nenhum.
 
-A diferença para o M2 é que esta seção tem **dois** `<select>`: o curso da turma nova (`#turma-curso`) e a turma que vai ser alterada ou excluída (`#turma-escolhida`). Os dois são enchidos na `atualizarTurmas`:
+| `id` | O que é |
+|---|---|
+| `#form-turma` | O formulário de cadastro (evento `"submit"`) |
+| `#turma-curso` | Select com os cursos |
+| `#turma-nome`, `#turma-alunos` | Nome e número de alunos da turma nova |
+| `#turma-escolhida` | Select com as turmas, para alterar ou excluir |
+| `#turma-novo-nome`, `#turma-novos-alunos` | Os valores novos do alterar (ficam **fora** do `<form>`) |
+| `#btn-alterar-turma`, `#btn-excluir-turma` | Os botões de alterar e de excluir |
+| `#msg-turmas` | As mensagens |
+| `#lista-turmas` | O `<pre>` com a lista de turmas |
 
-```javascript
-function textoDaTurma(turma) {
-    return "Id " + turma.id + " - " + turma.nome + " (" + siglaDoCurso(turma.curso) + ") - " + turma.alunos + " alunos";
-}
+### O que a tela faz
 
-// Lista de turmas + os dois <select> desta seção (curso e turma)
-function atualizarTurmas() {
-    let texto = "";
-    for (let i = 0; i < turmas.length; i++) {
-        texto = texto + textoDaTurma(turmas[i]) + "\n";
-    }
-    if (texto === "") {
-        texto = "Nenhuma turma cadastrada.";
-    }
-    document.querySelector("#lista-turmas").textContent = texto;
+1. **Ao abrir**, mostra no `#lista-turmas` uma turma por linha, no formato `Id 1 - ADM09 (ADM) - 28 alunos`. A turma guarda o **id** do curso (`curso: 1`); a sigla vem da `siglaDoCurso` do `dados.js`. Sem turmas: `Nenhuma turma cadastrada.`.
+2. Enche o `#turma-curso` com os cursos (texto `ADM - Administração`, valor = id do curso) e o `#turma-escolhida` com as turmas (texto = nome, valor = id).
+3. **Cadastrar** confere as regras **nesta ordem** e para na primeira que falhar:
+   1. o curso escolhido não existe → `Escolha o curso. Se a lista está vazia, cadastre um curso primeiro.`;
+   2. o nome está vazio → `O nome é obrigatório.`;
+   3. o nome já existe, sem diferença de maiúsculas → `A turma DSI02 já existe.` (o nome em maiúsculas);
+   4. os alunos estão vazios, não são número ou estão fora de 1 a 60 → `O número de alunos deve ser de 1 a 60.` (o 60 vem da constante `MAXIMO_DE_ALUNOS`).
 
-    let selectDeCurso = document.querySelector("#turma-curso");
-    selectDeCurso.textContent = "";
-    for (let i = 0; i < cursos.length; i++) {
-        adicionarOpcao(selectDeCurso, cursos[i].id, cursos[i].sigla + " - " + cursos[i].nome);
-    }
+   Se passou por todas: a turma nova recebe o id do `proximoId`, o nome em **maiúsculas** e os alunos como **número**. O formulário fica limpo, e a mensagem é `Cadastrada: ` + o texto da turma.
+4. **Alterar** a turma escolhida. Só muda o campo preenchido: campo vazio = manter o valor atual. Regras, nesta ordem:
+   1. nenhuma turma escolhida → `Escolha uma turma.`;
+   2. o novo nome é de **outra** turma → `A turma ADM09 já existe.` (o nome da própria turma é aceito);
+   3. os novos alunos são inválidos → a mesma mensagem do cadastro;
+   4. **regra nova:** com os novos alunos, a turma não cabe em um laboratório que ela já reservou → `Com 31 alunos, a turma não cabe em um laboratório que ela já reservou.`.
 
-    let selectDeTurma = document.querySelector("#turma-escolhida");
-    selectDeTurma.textContent = "";
-    for (let i = 0; i < turmas.length; i++) {
-        adicionarOpcao(selectDeTurma, turmas[i].id, turmas[i].nome);
-    }
-}
+   O objeto só muda **depois** de passar por todas as regras. Mensagem: `Alterada: ` + o texto da turma.
+5. **Excluir** a turma escolhida: nenhuma turma → `Escolha uma turma.`; turma com reserva → `A turma DSI02 tem reservas e não pode ser excluída.`; senão, pergunta `Excluir a turma DSI02?` com `confirm`. OK → tira a turma da lista e mostra `Turma excluída com sucesso.`; Cancelar → nada muda.
+6. Toda mudança é salva no `localStorage` e redesenha a tela. Depois de cadastrar, alterar ou excluir, os campos `#turma-novo-nome` e `#turma-novos-alunos` ficam vazios.
+
+### Funções que o seu código precisa ter
+
+O nome e os parâmetros são **obrigatórios**: a integração da aula 17 junta este arquivo com os outros pelos nomes.
+
+| Função | Recebe | Devolve | O que faz |
+|---|---|---|---|
+| `mostrarMensagem(seletor, texto)` | o seletor e o texto | nada | Cópia da do M2 |
+| `adicionarOpcao(select, valor, texto)` | o select, o valor e o texto | nada | Cópia da do M2 |
+| `textoDaTurma(turma)` | uma turma | texto | `"Id 1 - ADM09 (ADM) - 28 alunos"` |
+| `atualizarTurmas()` | nada | nada | A lista e os dois select (itens 1 e 2) |
+| `atualizarTela()` | nada | nada | Chama a `atualizarTurmas()` |
+| `concluirTurma(mensagem)` | a mensagem | nada | Salva, limpa os campos de alterar, atualiza a tela e mostra a mensagem |
+| `cadastrarTurma(evento)` | o evento do `"submit"` | nada | Item 3 |
+| `alterarTurma()` | nada | nada | Item 4 |
+| `excluirTurma()` | nada | nada | Item 5 |
+
+No fim do arquivo: as ligações (`"submit"` do `#form-turma`, `"click"` dos dois botões) e a chamada inicial `atualizarTurmas();`.
+
+As **regras** já existem no seu `regras.js` (M0). O `turmas.js` só lê o formulário, chama a regra e mostra o resultado:
+
+| Regra do `regras.js` | Onde entra |
+|---|---|
+| `turmaJaExiste(nome, idIgnorado)` | Nome repetido. O `idIgnorado` é o id que a busca pula: `0` no cadastro, o id da própria turma no alterar |
+| `alunosValidos(texto)` | Recebe o **texto** do campo, antes do `Number`. Por isso `"abc"` e `""` também são recusados |
+| `turmaCabeNasReservas(idTurma, alunos)` | A regra nova do alterar |
+| `turmaTemReserva(idTurma)` | Bloqueia a exclusão |
+
+Do `dados.js`: `buscarPorId`, `proximoId`, `siglaDoCurso`, `salvarDados` e `MAXIMO_DE_ALUNOS`.
+
+### Dicas (sem a resposta)
+
+- Cada regra é um `if` que termina com `return`: é assim que o código "para na primeira que falhar".
+- Select vazio: `Number("")` dá `0`, e nenhum id é 0. A `buscarPorId` devolve `null`, e uma regra só cobre "não escolheu" e "não tem o que escolher".
+- Por que mudar o objeto só no fim do alterar? Se você mudar o nome e **depois** descobrir que os alunos são inválidos, a turma fica meio alterada.
+- Para tirar a turma da lista, use o mesmo jeito do `excluirCurso` do seu M2.
+- O `form.reset()` limpa só o que está **dentro** do `<form>`. Os campos de alterar estão fora: limpe à mão, na `concluirTurma`.
+- Se você se pegar escrevendo um laço para saber se a turma tem reserva, pare: a `turmaTemReserva` já faz isso.
+
+### Exemplo de execução
+
+Com os dados iniciais, a página abre assim (lista):
+
+```
+Id 1 - ADM09 (ADM) - 28 alunos
+Id 2 - ADM10 (ADM) - 25 alunos
+...
+Id 10 - SEG04 (SEG) - 26 alunos
 ```
 
-A turma guarda o **id** do curso (`curso: 3`), e não a sigla. Para mostrar `DSI`, a `siglaDoCurso` do `dados.js` busca o curso pelo id. Teste: abra a página. A lista deve mostrar `Id 1 - ADM09 (ADM) - 28 alunos` e mais 9 turmas, e o select de cursos deve ter os 10 cursos.
+Curso `DSI`, nome `dsi03`, alunos `60`, botão **Cadastrar**:
 
-Escreva agora a `atualizarTela()` e a `concluirTurma(mensagem)`, iguais às do M2, trocando os nomes. A `concluirTurma` limpa os campos **de alterar** (`#turma-novo-nome` e `#turma-novos-alunos`).
-
-### Passo 2: cadastrar (as regras em ordem)
-
-O cadastro confere as regras **uma de cada vez**, na ordem em que o usuário lê o formulário, e para na primeira que falhar (`return`):
-
-```javascript
-function cadastrarTurma(evento) {
-    evento.preventDefault();
-    let curso = buscarPorId(cursos, Number(document.querySelector("#turma-curso").value));
-    let nome = document.querySelector("#turma-nome").value.trim();
-    let alunos = document.querySelector("#turma-alunos").value.trim();
-
-    if (curso === null) {
-        mostrarMensagem("#msg-turmas", "Escolha o curso. Se a lista está vazia, cadastre um curso primeiro.");
-        return;
-    }
-    if (nome === "") {
-        mostrarMensagem("#msg-turmas", "O nome é obrigatório.");
-        return;
-    }
-    if (turmaJaExiste(nome, 0)) {
-        mostrarMensagem("#msg-turmas", "A turma " + nome.toUpperCase() + " já existe.");
-        return;
-    }
-    if (alunosValidos(alunos) === false) {
-        mostrarMensagem("#msg-turmas", "O número de alunos deve ser de 1 a " + MAXIMO_DE_ALUNOS + ".");
-        return;
-    }
-
-    let turma = { id: proximoId(turmas), nome: nome.toUpperCase(), curso: curso.id, alunos: Number(alunos) };
-    turmas.push(turma);
-    document.querySelector("#form-turma").reset();
-    concluirTurma("Cadastrada: " + textoDaTurma(turma));
-}
+```
+Cadastrada: Id 11 - DSI03 (DSI) - 60 alunos
 ```
 
-Três detalhes:
+### Casos de teste
 
-- **Select vazio.** Se não há nenhum curso, o `.value` do select é `""`, e `Number("")` dá `0`. Nenhum curso tem id 0, então a `buscarPorId` devolve `null` e a primeira regra avisa. Uma regra só cobre os dois casos: "não escolheu" e "não tem o que escolher".
-- **`turmaJaExiste(nome, 0)`.** O segundo parâmetro é o id que a busca deve **ignorar**. No cadastro não há o que ignorar (nenhuma turma tem id 0). No alterar, ele vai ser o id da própria turma (passo 3).
-- **`alunosValidos(alunos)` recebe o texto**, antes do `Number`. Ela confere se só tem dígitos e se está de 1 a 60. Por isso `"abc"` e `""` também são recusados.
+Restaure os dados iniciais (M4) e confira, **nesta ordem**:
 
-### Passo 3: alterar (com menos ajuda)
+| # | Ação | Resultado esperado |
+|---|---|---|
+| 1 | Abrir a página | 10 turmas na lista, com a sigla do curso; 10 cursos no select "Curso"; 10 turmas no select "Turma"; console (F12) sem erro |
+| 2 | Cadastrar curso `DSI`, nome `dsi02`, `24` alunos | `A turma DSI02 já existe.` |
+| 3 | Cadastrar com alunos `61`, depois `0`, depois `abc` | `O número de alunos deve ser de 1 a 60.` (nas três vezes) |
+| 4 | Cadastrar com o nome vazio | `O nome é obrigatório.` |
+| 5 | Cadastrar curso `DSI`, nome `dsi03`, `60` alunos | `Cadastrada: Id 11 - DSI03 (DSI) - 60 alunos`; a DSI03 aparece na lista e no select "Turma" |
+| 6 | Alterar a `DSI02` para `31` alunos | `Com 31 alunos, a turma não cabe em um laboratório que ela já reservou.` (ela tem reserva na Informática, de 30 lugares) |
+| 7 | Alterar a `DSI02` para `30` alunos | `Alterada: Id 6 - DSI02 (DSI) - 30 alunos` |
+| 8 | Alterar a `DSI02` com o novo nome `adm09` | `A turma ADM09 já existe.` |
+| 9 | Alterar a `DSI02` com o novo nome `dsi02` | `Alterada: Id 6 - DSI02 (DSI) - 30 alunos` (é ela mesma) |
+| 10 | Alterar a `ADM09` com os dois campos vazios | `Alterada: Id 1 - ADM09 (ADM) - 28 alunos` (nada muda) |
+| 11 | Excluir a `DSI02` | `A turma DSI02 tem reservas e não pode ser excluída.` |
+| 12 | Excluir a `DSI03` e clicar em **Cancelar** | Nada muda |
+| 13 | Excluir a `DSI03` e confirmar | `Turma excluída com sucesso.` |
+| 14 | Apertar **F5** | O que você alterou continua lá |
 
-Escreva a `alterarTurma()` seguindo o `alterarCurso()` do M2:
+### Guardar no repositório da turma
 
-1. Busque a turma escolhida no `#turma-escolhida` (se for `null`: "Escolha uma turma.").
-2. Leia o novo nome e o novo número de alunos. **Só muda o que foi preenchido**: campo vazio = manter o valor atual.
-3. Se o nome foi preenchido, ele não pode ser de **outra** turma: `turmaJaExiste(nome, turma.id)`. Assim, alterar a `DSI02` para `dsi02` não é recusado (é ela mesma).
-4. Se os alunos foram preenchidos, use `alunosValidos`.
-5. **Regra nova:** a turma precisa continuar cabendo nos laboratórios que ela já reservou. A `turmaCabeNasReservas` do `regras.js` percorre as reservas da turma e compara com a capacidade de cada laboratório:
-
-```javascript
-    // regra: a turma precisa continuar cabendo nos laboratórios que já reservou
-    if (alunos !== "" && turmaCabeNasReservas(turma.id, Number(alunos)) === false) {
-        mostrarMensagem("#msg-turmas", "Com " + alunos + " alunos, a turma não cabe em um laboratório que ela já reservou.");
-        return;
-    }
-```
-
-6. Só **depois** de passar por todas as regras, mude o objeto (`turma.nome = nome.toUpperCase()`, `turma.alunos = Number(alunos)`) e chame `concluirTurma("Alterada: " + textoDaTurma(turma))`.
-
-Por que mudar o objeto só no fim? Se você mudar o nome e **depois** descobrir que os alunos são inválidos, a turma fica meio alterada. Conferir tudo primeiro e mudar tudo depois evita isso.
-
-### Passo 4: excluir
-
-Escreva a `excluirTurma()` seguindo o `excluirCurso()` do M2: turma escolhida → `turmaTemReserva(turma.id)` bloqueia → `confirm` → `turmas.splice(turmas.indexOf(turma), 1)` → `concluirTurma("Turma excluída com sucesso.")`. As mensagens estão na lista "Pronto quando".
-
-Termine com as ligações (`"submit"` do `#form-turma`, `"click"` dos dois botões) e a chamada inicial `atualizarTurmas();`.
-
-### Pronto quando (M5)
-
-Restaure os dados iniciais (M4) e confira, nesta ordem:
-
-- [ ] Ao abrir: 10 turmas na lista, com a sigla do curso; 10 cursos no select "Curso"; 10 turmas no select "Turma"; console (F12) sem erro;
-- [ ] Cadastrar curso `DSI`, nome `dsi02`, `24` alunos → "A turma DSI02 já existe.";
-- [ ] Cadastrar com alunos `61`, depois `0`, depois `abc` → "O número de alunos deve ser de 1 a 60." (nas três vezes);
-- [ ] Cadastrar com o nome vazio → "O nome é obrigatório.";
-- [ ] Cadastrar curso `DSI`, nome `dsi03`, `60` alunos → "Cadastrada: Id 11 - DSI03 (DSI) - 60 alunos", e a DSI03 aparece na lista e no select "Turma";
-- [ ] Alterar a `DSI02` para `31` alunos → "Com 31 alunos, a turma não cabe em um laboratório que ela já reservou." (ela tem reserva na Informática, de 30 lugares);
-- [ ] Alterar a `DSI02` para `30` alunos → "Alterada: Id 6 - DSI02 (DSI) - 30 alunos";
-- [ ] Alterar a `DSI02` com o novo nome `adm09` → "A turma ADM09 já existe.";
-- [ ] Excluir a `DSI02` → "A turma DSI02 tem reservas e não pode ser excluída.";
-- [ ] Excluir a `DSI03`, clicar em **Cancelar** (nada muda); excluir de novo e confirmar → "Turma excluída com sucesso.";
-- [ ] Apertar **F5**: o que você alterou continua lá (o `concluirTurma` chama o `salvarDados`).
-
-Commit:
+Na branch `<sua-pasta>/cp6`, de dentro da sua pasta:
 
 ```bash
 git add microprojetos/m5-turmas
@@ -193,68 +182,84 @@ git commit -m "feat: microprojeto M5 de turmas"
 git push
 ```
 
-## 15.4 M6 Professores (`professores.js`)
+## 15.4 Projeto da disciplina: a entrega de hoje, parte 2 (M6 Professores)
 
-Agora com **ainda menos ajuda**: você já fez dois CRUD em formulário. Leia o `microprojetos/m6-professores/index.html` e anote os `id` (`#form-professor`, `#professor-nome`, `#professor-escolhido`, `#professor-novo-nome`, `#btn-alterar-professor`, `#btn-excluir-professor`, `#professor-busca`, `#btn-buscar-professor`, `#btn-professores-cadastro`, `#btn-professores-nome`, `#msg-professores`, `#lista-professores`).
+**Hoje:** `microprojetos/m6-professores/professores.js`, um arquivo **novo**, com **ainda menos ajuda**: você já fez dois CRUD em formulário. Leia o `microprojetos/m6-professores/index.html` antes de programar.
 
-### Uma função de mostrar que recebe a lista
+| `id` | O que é |
+|---|---|
+| `#form-professor`, `#professor-nome` | O formulário de cadastro e o nome |
+| `#professor-escolhido` | Select com os professores, para alterar ou excluir |
+| `#professor-novo-nome` | O novo nome do alterar (fora do `<form>`) |
+| `#btn-alterar-professor`, `#btn-excluir-professor` | Os botões de alterar e de excluir |
+| `#professor-busca`, `#btn-buscar-professor` | O campo e o botão da busca |
+| `#btn-professores-cadastro`, `#btn-professores-nome` | Os botões "Ordem de cadastro" e "Ordem alfabética" |
+| `#msg-professores` | As mensagens |
+| `#lista-professores` | O `<pre>` com a lista |
 
-Esta seção mostra **três** listas diferentes no mesmo `<pre>`: todos os professores, o resultado da busca e a lista em ordem alfabética. Em vez de três funções parecidas, uma só recebe a lista que vai mostrar:
+### O que a tela faz
 
-```javascript
-function mostrarProfessores(lista) {
-    let texto = "";
-    for (let i = 0; i < lista.length; i++) {
-        texto = texto + "Id " + lista[i].id + " - " + lista[i].nome + "\n";
-    }
-    if (texto === "") {
-        texto = "Nenhum professor encontrado.";
-    }
-    document.querySelector("#lista-professores").textContent = texto;
-}
+1. **Ao abrir**, mostra os professores no `#lista-professores`, na ordem de cadastro, um por linha: `Id 1 - Carla Mendes`. Lista vazia: `Nenhum professor encontrado.`. Enche o `#professor-escolhido` (texto = nome, valor = id).
+2. **Cadastrar**: o nome precisa ser completo (nome e sobrenome). Senão → `Digite o nome completo (nome e sobrenome).`. Certo → id do `proximoId`, formulário limpo e `Cadastrado: Ana Souza`.
+3. **Alterar** o professor escolhido: nenhum → `Escolha um professor.`; novo nome incompleto → `Digite o novo nome completo (nome e sobrenome).`; certo → `Alterado: ` + o nome novo.
+4. **Excluir** o professor escolhido: nenhum → `Escolha um professor.`; com reserva → `Prof. Carla Mendes tem reservas e não pode ser excluído.`; senão, pergunta `Excluir Prof. Ana Souza?` com `confirm`. OK → `Professor excluído com sucesso.`.
+5. **Buscar** por **parte** do nome, sem diferença de maiúsculas: `costa` e `COSTA` acham `Rafael Costa`. Mostra só os encontrados na mesma lista.
+6. **Ordem alfabética** mostra a lista ordenada pelo nome. **Ordem de cadastro** volta a mostrar a lista como foi cadastrada.
+7. Toda mudança é salva no `localStorage`. Depois de cadastrar, alterar ou excluir, o `#professor-novo-nome` fica vazio.
+
+### Funções que o seu código precisa ter
+
+| Função | Recebe | Devolve | O que faz |
+|---|---|---|---|
+| `mostrarMensagem(seletor, texto)` e `adicionarOpcao(select, valor, texto)` | | nada | Cópias das do M2 |
+| `mostrarProfessores(lista)` | uma lista de professores | nada | Mostra **a lista recebida** no `#lista-professores` (item 1) |
+| `atualizarProfessores()` | nada | nada | Mostra todos e enche o select |
+| `atualizarTela()` | nada | nada | Chama a `atualizarProfessores()` |
+| `concluirProfessor(mensagem)` | a mensagem | nada | Salva, limpa o `#professor-novo-nome`, atualiza a tela e mostra a mensagem |
+| `cadastrarProfessor(evento)` | o evento do `"submit"` | nada | Item 2 |
+| `alterarProfessor()` | nada | nada | Item 3 |
+| `excluirProfessor()` | nada | nada | Item 4 |
+| `buscarProfessor()` | nada | nada | Item 5: **busca linear** |
+| `listarProfessoresPorCadastro()` | nada | nada | Item 6, ordem de cadastro |
+| `listarProfessoresPorNome()` | nada | nada | Item 6, ordem alfabética |
+
+Regras do `regras.js`: `nomeCompleto(nome)`, `professorTemReserva(idProfessor)` e `ordenarPorNome(lista)` (o selection sort da aula 12). No fim do arquivo: as 6 ligações (o `"submit"` e os 5 botões) e a chamada inicial `atualizarProfessores();`.
+
+### Dicas (sem a resposta)
+
+- A tela mostra **três** listas no mesmo `<pre>`: todos, o resultado da busca e a ordem alfabética. Por isso a `mostrarProfessores` **recebe** a lista: é o mesmo truque do `mostrarCursos(lista)` do seu M2.
+- A busca é o padrão "filtrar" da aula 10: uma lista nova vazia, um laço por **todos** e um `push` em quem passa no teste. Compare os dois textos em minúsculas (`toLowerCase`) e use `includes` para achar **parte** do nome.
+- Ela é **linear** porque olha um por um: com 4 professores, 4 comparações; com 400, 400.
+- A `ordenarPorNome` devolve uma **cópia** ordenada. Não ordene a própria lista `professores`: a "Ordem de cadastro" se perderia, e seria salva assim no `localStorage`.
+
+### Exemplo de execução
+
+Com os dados iniciais, digite `costa` na busca e clique em **Buscar**:
+
+```
+Id 2 - Rafael Costa
 ```
 
-A `atualizarProfessores()` chama `mostrarProfessores(professores)` e enche o select `#professor-escolhido`. É o mesmo truque do `mostrarCursos(lista)` do M2.
+### Casos de teste
 
-### O que você escreve sozinho
+Restaure os dados iniciais (M4) e confira, **nesta ordem**:
 
-| Função | O que faz | Regra / mensagem |
+| # | Ação | Resultado esperado |
 |---|---|---|
-| `atualizarTela()` e `concluirProfessor(mensagem)` | Iguais às do M2 | A `concluirProfessor` limpa o `#professor-novo-nome` |
-| `cadastrarProfessor(evento)` | `preventDefault`; lê o nome; cadastra com `proximoId` | `nomeCompleto(nome)` falso → "Digite o nome completo (nome e sobrenome)."; certo → "Cadastrado: " + nome |
-| `alterarProfessor()` | Professor escolhido; novo nome | Sem professor → "Escolha um professor."; `nomeCompleto` falso → "Digite o novo nome completo (nome e sobrenome)."; certo → "Alterado: " + nome |
-| `excluirProfessor()` | Igual ao `excluirTurma` | `professorTemReserva` → "Prof. " + nome + " tem reservas e não pode ser excluído."; `confirm("Excluir Prof. " + nome + "?")`; → "Professor excluído com sucesso." |
-| `buscarProfessor()` | **Busca linear** por parte do nome | Veja abaixo |
-| `listarProfessoresPorCadastro()` | Mostra todos, na ordem em que foram cadastrados | `mostrarProfessores(professores)` |
-| `listarProfessoresPorNome()` | Mostra em ordem alfabética | Veja abaixo |
+| 1 | Abrir a página | 4 professores na lista e no select, na ordem Carla, Rafael, Juliana, Marcos; console sem erro |
+| 2 | Cadastrar `Ana` | `Digite o nome completo (nome e sobrenome).` |
+| 3 | Cadastrar `Ana Souza` | `Cadastrado: Ana Souza`; ela aparece como `Id 5 - Ana Souza` |
+| 4 | **Ordem alfabética** | Ana Souza, Carla Mendes, Juliana Alves, Marcos Pereira, Rafael Costa |
+| 5 | **Ordem de cadastro** | Volta para Carla, Rafael, Juliana, Marcos, Ana |
+| 6 | Buscar `COSTA` | Só `Id 2 - Rafael Costa` |
+| 7 | Buscar `xyz` | `Nenhum professor encontrado.` |
+| 8 | Buscar com o campo vazio | Todos os 5 professores |
+| 9 | Alterar a Ana Souza para `Ana` | `Digite o novo nome completo (nome e sobrenome).` |
+| 10 | Excluir a Carla Mendes | `Prof. Carla Mendes tem reservas e não pode ser excluído.` |
+| 11 | Excluir a Ana Souza e confirmar | `Professor excluído com sucesso.` |
+| 12 | Apertar **F5** | Tudo continua como você deixou |
 
-**Busca linear por parte do nome.** É o padrão "filtrar" da aula 10: uma lista nova vazia, um laço por **todos** os professores e um `push` em quem passa no teste. Para não diferenciar maiúsculas, compare os dois textos em minúsculas (`toLowerCase()`), e use `includes` para achar **parte** do nome (`"costa"` acha `Rafael Costa`). No fim, `mostrarProfessores(encontrados)`. Ela é **linear** porque olha um por um: com 4 professores, 4 comparações; com 400, 400.
-
-**Ordem alfabética.** O selection sort já está no `regras.js` (`ordenarPorNome`, aula 12). Ele devolve uma **cópia** ordenada e não mexe na lista original:
-
-```javascript
-function listarProfessoresPorNome() {
-    mostrarProfessores(ordenarPorNome(professores));   // selection sort do regras.js
-}
-```
-
-Por que uma cópia? Porque o botão "Ordem de cadastro" precisa continuar funcionando. Se a ordenação trocasse os professores de lugar na própria lista `professores`, a ordem de cadastro se perderia (e seria salva assim no `localStorage`).
-
-### Pronto quando (M6)
-
-Restaure os dados iniciais (M4) e confira:
-
-- [ ] Ao abrir: 4 professores na lista e no select, na ordem de cadastro (Carla, Rafael, Juliana, Marcos); console sem erro;
-- [ ] Cadastrar `Ana` → "Digite o nome completo (nome e sobrenome).";
-- [ ] Cadastrar `Ana Souza` → "Cadastrado: Ana Souza", e ela aparece como `Id 5 - Ana Souza`;
-- [ ] **Ordem alfabética** → Ana Souza, Carla Mendes, Juliana Alves, Marcos Pereira, Rafael Costa; **Ordem de cadastro** → volta para Carla, Rafael, Juliana, Marcos, Ana;
-- [ ] Buscar `COSTA` → só `Id 2 - Rafael Costa`; buscar `xyz` → "Nenhum professor encontrado.";
-- [ ] Alterar a Ana Souza para `Ana` → "Digite o novo nome completo (nome e sobrenome).";
-- [ ] Excluir a Carla Mendes → "Prof. Carla Mendes tem reservas e não pode ser excluído.";
-- [ ] Excluir a Ana Souza e confirmar → "Professor excluído com sucesso.";
-- [ ] F5: tudo continua como você deixou.
-
-Commit:
+### Guardar no repositório da turma
 
 ```bash
 git add microprojetos/m6-professores

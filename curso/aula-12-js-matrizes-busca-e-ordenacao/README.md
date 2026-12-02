@@ -51,14 +51,14 @@ Leia `notas[1][2]` em dois passos: `notas[1]` é o array do Bruno; `[2]` pega a 
    notas[2, 3] <- 7.0                     notas[1][2] = 7.0;
 ```
 
-**Criando uma matriz vazia.** Muitas vezes a matriz nasce vazia e é preenchida depois. Faça um laço que cria **uma linha nova** a cada volta:
+**Criando uma matriz vazia.** Muitas vezes a matriz nasce vazia e é preenchida depois. Faça um laço que cria **uma linha nova** a cada volta. Exemplo: a estante da biblioteca da escola, com 4 prateleiras de 3 lugares:
 
 ```javascript
-let grade = [];
-for (let dia = 0; dia < 6; dia++) {
-    grade.push(["", "", ""]);   // cada linha com o seu próprio [ ]: manhã, tarde, noite
+let estante = [];
+for (let prateleira = 0; prateleira < 4; prateleira++) {
+    estante.push(["", "", ""]);         // cada linha com o seu próprio [ ]
 }
-grade[0][1] = "ADM09";          // segunda-feira, tarde
+estante[0][1] = "Dom Casmurro";         // 1ª prateleira, 2º lugar
 ```
 
 ## 12.2 Laço aninhado
@@ -197,14 +197,14 @@ TURNOS.size;                       // 3
 
 Repare: é `size`, sem parênteses, e não `length`.
 
-**A lista continua sendo a fonte.** No projeto, o Map e o Set **não substituem** as listas de objetos: eles são **atalhos** montados a partir delas. Quando a lista muda, o atalho precisa ser montado de novo:
+**A lista continua sendo a fonte.** O Map e o Set **não substituem** as listas de objetos: eles são **atalhos** montados a partir delas. Quando a lista muda, o atalho precisa ser montado de novo. Exemplo com os livros da biblioteca da escola (`{ id, titulo, autor, exemplares }`):
 
 ```javascript
-let laboratoriosPorId = new Map();
-for (let i = 0; i < laboratorios.length; i++) {
-    laboratoriosPorId.set(laboratorios[i].id, laboratorios[i]);
+let livrosPorId = new Map();
+for (let i = 0; i < livros.length; i++) {
+    livrosPorId.set(livros[i].id, livros[i]);
 }
-laboratoriosPorId.get(5).nome;     // "Enfermagem", sem percorrer a lista
+livrosPorId.get(5).titulo;         // "A Hora da Estrela", sem percorrer a lista
 ```
 
 **Por que é mais rápido?** O Map e o Set calculam, a partir da chave, **onde** o valor está guardado, e vão direto lá. Não importa se são 5 ou 5 mil itens: o trabalho é o mesmo. Rode [`exemplos/map-e-set.js`](exemplos/map-e-set.js): a busca linear do item 1000 faz 1000 comparações; o `get(1000)` vai direto.
@@ -304,18 +304,18 @@ numeros.sort(function (a, b) {
 
 Por que `a - b` funciona? Se `a` é 1 e `b` é 9, `1 - 9 = -8` (negativo): o 1 vem antes. É a única vez no curso em que uma função recebe outra função como parâmetro: escreva sempre nesse formato, `sort(function (a, b) { ... })`.
 
-Com objetos, compare as propriedades. E para **dois critérios** (primeiro o dia; no mesmo dia, o turno), teste o primeiro e, se empatar, decida pelo segundo:
+Com objetos, compare as propriedades. E para **dois critérios**, teste o primeiro e, se empatar, decida pelo segundo. Exemplo: as devoluções da biblioteca, primeiro pelo dia; no mesmo dia, pela hora:
 
 ```javascript
-aulas.sort(function (a, b) {
+devolucoes.sort(function (a, b) {
     if (a.dia !== b.dia) {
         return a.dia - b.dia;
     }
-    return a.turno - b.turno;
+    return a.hora - b.hora;
 });
 ```
 
-**Atenção:** o `sort` **altera a lista original**. Se a ordem original importa (a ordem de cadastro, por exemplo), ordene uma **cópia** (`copiarLista`, no 12.9). Os exemplos estão em [`exemplos/sort-com-comparador.js`](exemplos/sort-com-comparador.js).
+**Atenção:** o `sort` **altera a lista original**. Se a ordem original importa (a ordem de cadastro, por exemplo), ordene uma **cópia**: uma lista nova, com os mesmos itens, feita com um `for` e `push`. Os exemplos estão em [`exemplos/sort-com-comparador.js`](exemplos/sort-com-comparador.js).
 
 ## 12.8 Big-O leve: quanto trabalho cada algoritmo dá
 
@@ -341,138 +341,129 @@ Para os 5 laboratórios da escola, qualquer algoritmo é instantâneo, e o mais 
 
 E o preço do Map/Set? Ele ocupa memória a mais e precisa ser **mantido**: toda vez que a lista muda, o atalho é montado de novo. Vale a pena quando a mesma pergunta é feita muitas vezes (como "esse horário está ocupado?").
 
-## 12.9 Projeto da disciplina: o que fazemos hoje (CP5)
+## 12.9 Projeto da disciplina: a entrega de hoje (CP5)
 
-Parta do seu CP4: o mesmo `alunos/joao-lucas/prompt/script.js`, agora na branch `joao-lucas/cp5` (criada a partir da `main`, depois do merge do CP4). Ao fim desta aula, **a regra de negócio está pronta**; daqui para a frente, o trabalho é tela, arquivos e acabamento.
+**Hoje:** o mesmo `alunos/<sua-pasta>/prompt/script.js` do CP4, agora na branch `<sua-pasta>/cp5` (criada a partir da `main`, depois do merge do CP4). São duas partes: primeiro uma **refatoração** (o código muda, o comportamento não); depois, o calendário, as buscas, o Map e o Set e as ordenações. Ao fim desta aula, **a regra de negócio está pronta**; daqui para a frente, o trabalho é tela, arquivos e acabamento.
 
-**Passo 0. Refatorar: os blocos de leitura viram funções.** No fim da aula 11 você contou os blocos de leitura do CP4: na referência são 16. Coloque três deles lado a lado:
+### O que o programa faz
 
-```javascript
-// opção do menu                            // alunos da turma                          // escolher na lista
-let opcao = 0;                              let alunos = 0;                             let numero = 0;
-do {                                        do {                                        do {
-    let resposta = prompt("CURSOS ...");        let resposta = prompt("Número de...");      let resposta = prompt(pergunta + ...);
-    ...estaNaFaixa(..., 1, 6)...                ...estaNaFaixa(..., 1, 60)...               ...estaNaFaixa(..., 1, quantidade)...
-} while (opcao === 0 && cancelou === false);} while (alunos === 0 && ...);              } while (numero === 0 && ...);
+**Parte 1. Refatorar: os blocos de leitura viram funções.** No fim da aula 11 você contou os blocos de leitura do CP4: na referência são 16. Coloque três deles lado a lado:
+
+```
+   opção do menu                 alunos da turma               escolher na lista
+   prompt("CURSOS ...")          prompt("Número de...")        prompt(pergunta + ...)
+   estaNaFaixa(..., 1, 6)        estaNaFaixa(..., 1, 60)       estaNaFaixa(..., 1, quantidade)
 ```
 
-O que muda de uma cópia para a outra? Só **a pergunta**, **o mínimo** e **o máximo**. Na aula 10 você aprendeu que o que muda vira **parâmetro**. Então:
+O que muda de uma cópia para a outra? Só **a pergunta**, **o mínimo** e **o máximo**. Na aula 10 você aprendeu que o que muda vira **parâmetro**.
 
-```javascript
-function lerNumero(pergunta, minimo, maximo) {
-    let numero = null;
-    let cancelou = false;
-    do {
-        let resposta = prompt(pergunta);
-        if (resposta === null) {
-            cancelou = true;
-        } else if (somenteDigitos(resposta.trim()) === false) {
-            alert("Digite apenas números inteiros.");
-        } else if (estaNaFaixa(Number(resposta), minimo, maximo) === false) {
-            alert("Valor inválido. Escolha de " + minimo + " a " + maximo + ".");
-        } else {
-            numero = Number(resposta);
-        }
-    } while (numero === null && cancelou === false);
-    return numero;
-}
-```
-
-É **o mesmo bloco** que você já escreveu muitas vezes, com duas diferenças:
-
-- a variável começa em `null` (e não em `0`): "ainda não tenho o número";
-- no fim, um único `return numero;`. Se o usuário cancelou, `numero` continua `null`, e é isso que a função devolve.
-
-Os blocos de **texto** também se repetem, com um detalhe a mais: no **alterar**, "em branco = mantém o valor atual"; no **cadastro**, em branco é proibido. Um parâmetro resolve as duas situações:
-
-```javascript
-// Em branco: devolve o valor atual (no alterar).
-// No cadastro não há valor atual (""), então em branco pede de novo.
-function lerTexto(pergunta, valorAtual) {
-    let texto = null;
-    let cancelou = false;
-    do {
-        let resposta = prompt(pergunta);
-        if (resposta === null) {
-            cancelou = true;
-        } else if (resposta.trim() !== "") {
-            texto = resposta.trim();
-        } else if (valorAtual !== "") {
-            texto = valorAtual;
-        } else {
-            alert("Este campo é obrigatório.");
-        }
-    } while (texto === null && cancelou === false);
-    return texto;
-}
-```
-
-Com as duas prontas, o resto encolhe:
-
-- a `escolherNaLista` vira três linhas em volta da `lerNumero(pergunta + "\n\n" + textoDaLista, 1, quantidade)`;
-- os menus: `opcao = lerNumero(textoDoMenu, 1, 6);` seguido de `if (opcao === null) { opcao = 6; }` (Cancelar = Voltar/Sair);
-- as leituras com regra própria viram funções pequenas que chamam a `lerTexto` e acrescentam a regra: `lerSigla(pergunta, siglaAtual)`, `lerNomeDaTurma(pergunta, turmaAtual)`, `lerAlunos(pergunta, alunosAtual)` e `lerNomeCompleto(pergunta, nomeAtual)`.
-
-Cada cadastro fica curto e legível:
-
-```javascript
-// ANTES (CP4): dois blocos do...while de 15 linhas cada
-// DEPOIS (CP5):
-function cadastrarCurso() {
-    let sigla = lerSigla("Sigla do curso (2 a 4 letras, ex.: ADM):", "");
-    if (sigla === null) {
-        return;
-    }
-    let nome = lerTexto("Nome do curso:", "");
-    if (nome === null) {
-        return;
-    }
-    let curso = { id: proximoIdCurso, sigla: sigla, nome: nome };
-    cursos.push(curso);
-    proximoIdCurso = proximoIdCurso + 1;
-    atualizarSiglas();
-    alert("Curso cadastrado: " + textoDoCurso(curso));
-}
-```
-
-E o alterar usa a **mesma** função, passando o valor atual: `lerTexto("Novo nome (em branco = manter " + curso.nome + "):", curso.nome)`. (O `atualizarSiglas()` é do passo 3; por enquanto, ignore.)
+1. Todas as leituras de número passam pela `lerNumero` e todas as leituras de texto, pela `lerTexto` (tabela abaixo). As duas devolvem `null` quando o usuário clica em Cancelar.
+2. As leituras com regra própria (sigla, nome da turma, alunos, nome completo) viram funções pequenas que chamam a `lerTexto` e acrescentam a regra.
+3. A `escolherNaLista` e os menus passam a usar a `lerNumero`. Nos menus, Cancelar continua valendo como Voltar/Sair.
+4. As mensagens de erro de leitura ficam padronizadas: "Digite apenas números inteiros.", "Valor inválido. Escolha de 1 a 12." e "Este campo é obrigatório.". As outras mensagens do CP4 não mudam.
+5. No alterar, em branco **mantém** o valor atual; no cadastro, em branco é **proibido**.
+6. No CP5 de referência sobram **6** blocos `do...while` de leitura, um dentro de cada função de leitura, em vez de 16 espalhados.
 
 **Refatorar** é mudar a **estrutura** do código sem mudar o **comportamento**. Por isso, o jeito certo de fazer é:
 
 1. Antes de mexer, teste todas as opções do menu do CP4 (inclusive o Cancelar em cada pergunta) e anote o que acontece;
-2. Escreva `lerNumero` e `lerTexto` e teste as duas no console (`lerNumero("Teste", 1, 5)`: digite `9`, depois `abc`, depois `3`; depois teste o Cancelar; `lerTexto("Nome:", "ADM")`: deixe em branco e veja voltar `"ADM"`);
+2. Escreva `lerNumero` e `lerTexto` e teste as duas **no console** (casos de teste abaixo);
 3. Troque **um** bloco por vez e teste aquela pergunta, inclusive o Cancelar;
 4. No fim, rode de novo o roteiro do item 1: tudo deve funcionar igual (só as mensagens de erro ficaram padronizadas).
 
-No CP5 de referência sobram **6** blocos `do...while` de leitura, um dentro de cada função de leitura, em vez de 16 espalhados.
+Faça o commit da refatoração **antes** da Parte 2 (veja "Guardar no repositório da turma").
 
-```bash
-git add .
-git commit -m "refactor: junta os blocos de leitura em lerNumero e lerTexto"
-git push
-```
+**Parte 2. Calendário, buscas, Map, Set e ordenações.**
 
-**Passo 1. Calendário da semana (matriz 6 dias x 3 turnos).** A função monta a grade de **um** laboratório a partir da lista de reservas: `""` = livre; senão, o nome da turma.
+1. **Menu principal com 12 opções:** 1 Nova reserva, 2 Cancelar reserva, 3 Desfazer última reserva, 4 Ver reservas, 5 Lista de espera, 6 Calendário da semana, 7 Buscar reserva pelo número, 8 Cursos, 9 Turmas, 10 Professores, 11 Laboratórios, 12 Sair.
+2. **Calendário da semana (matriz 6 dias x 3 turnos):** a pessoa escolhe o laboratório ("Calendário de qual laboratório?") e vê a semana dele. Cada horário mostra a turma, "livre" ou, no sábado à tarde e à noite, "fechado".
+3. **Buscar reserva pelo número:** lê o número (de 1 a 9999), procura com busca **linear** e com busca **binária** na mesma lista ordenada por id e mostra a reserva e as duas contagens de comparações. Se não achar: "Reserva não encontrada." e as duas contagens.
+4. **Map `TURNOS`:** os arrays paralelos `TURNOS` e `HORARIOS` do CP4 viram **um** Map (o do 12.4): `TURNOS.get(2)` devolve `{ nome: "Tarde", horario: "13h30 às 17h30" }`. A chave é o próprio número do turno (1, 2, 3).
+5. **Map `laboratoriosPorId`:** id → objeto do laboratório. Como os laboratórios não mudam, ele é montado **uma vez só**, no começo do programa.
+6. **Set `siglasCadastradas`:** a pergunta "a sigla já existe?" passa a ser respondida pelo Set, sem laço. Ele é montado de novo depois de cada cadastro, alteração ou exclusão de curso.
+7. **Set `horariosOcupados`:** cada reserva vira um texto-chave `"laboratorio-dia-turno"`. A reserva 1 (Informática, quarta, noite) vira `"2-3-3"`. A `horarioLivre` passa a responder pelo Set, sem percorrer as reservas. Quem chama a `horarioLivre` não muda nada.
+8. **Toda mudança nas reservas** passa por `adicionarReserva` ou pela nova `removerReserva`. As duas atualizam o `horariosOcupados`. O cancelar e o desfazer passam a usar a `removerReserva`.
+9. **Professores por nome (selection sort à mão):** o submenu de professores fica 1 Cadastrar, 2 Listar, 3 Listar por nome, 4 Buscar, 5 Alterar, 6 Excluir, 7 Voltar. "Listar" continua na ordem de cadastro.
+10. **Reservas por dia e turno (bubble sort à mão):** "Ver reservas" e "Cancelar reserva" mostram a lista em ordem de dia e, no mesmo dia, de turno. O título do "Ver reservas" fica "RESERVAS DA SEMANA (bubble sort por dia e turno)". No cancelar, a reserva removida é a que a pessoa escolheu na lista **ordenada**.
 
-```javascript
-// grade[dia][turno]: 6 linhas (dias) x 3 colunas (turnos)
-// "" = livre; senão, o nome da turma
-function montarGrade(idLaboratorio) {
-    let grade = [];
-    for (let dia = 0; dia < DIAS.length; dia++) {
-        grade.push(["", "", ""]);
-    }
-    for (let i = 0; i < reservas.length; i++) {
-        let reserva = reservas[i];
-        if (reserva.laboratorio === idLaboratorio) {
-            grade[reserva.dia - 1][reserva.turno - 1] = buscarPorId(turmas, reserva.turma).nome;
-        }
-    }
-    return grade;
-}
-```
+Nos itens 9 e 10, a ordenação é **à mão** (12.5 e 12.6): o `sort` pronto não vale. Ele só entra na busca do item 3.
 
-O `- 1` existe porque dia e turno são guardados de 1 em diante (como no Portugol), e a matriz começa em 0. A `mostrarCalendario()` escolhe o laboratório, chama `montarGrade` e percorre a matriz com laço aninhado, montando um texto para o `alert`. No sábado, a tarde e a noite aparecem como "fechado" (`turnoPermitido`):
+Os atalhos, em resumo:
+
+| Atalho | Para quê | Antes (CP4) | Depois (CP5) | Remonta quando |
+|---|---|---|---|---|
+| `TURNOS` (Map) | nome e horário do turno | dois arrays paralelos | `TURNOS.get(2).horario` | nunca (é constante) |
+| `laboratoriosPorId` (Map) | achar o laboratório | laço na lista | `get(id)` | nunca (só leitura) |
+| `siglasCadastradas` (Set) | "a sigla já existe?" | laço na lista | `has(sigla)` | `atualizarSiglas()` |
+| `horariosOcupados` (Set) | conflito de horário | laço nas reservas | `has("2-3-3")` | `atualizarHorariosOcupados()` |
+
+### Funções que o seu código precisa ter
+
+O nome, os parâmetros e o que a função devolve são **obrigatórios**: na aula 13, boa parte destas funções vai para o `dados.js` e o `regras.js` com o mesmo nome. As funções do CP4 que não aparecem aqui continuam iguais.
+
+**Leitura (Parte 1)**
+
+| Função | Recebe | Devolve |
+|---|---|---|
+| `lerNumero(pergunta, minimo, maximo)` | o texto do `prompt` e a faixa aceita | um número inteiro de `minimo` a `maximo`, ou `null` se cancelar. Pergunta de novo até ser válido |
+| `lerTexto(pergunta, valorAtual)` | o texto do `prompt` e o valor atual (`""` no cadastro) | o texto digitado, sem espaços nas pontas. Em branco: devolve `valorAtual` (no alterar) ou avisa "Este campo é obrigatório." (no cadastro). `null` se cancelar |
+| `escolherNaLista(pergunta, textoDaLista, quantidade)` | (igual ao CP4) | a posição escolhida ou `-1`, agora usando a `lerNumero` |
+| `lerSigla(pergunta, siglaAtual)` | `siglaAtual` = `""` no cadastro | a sigla em maiúsculas, válida e sem repetir, ou `null` |
+| `lerNomeDaTurma(pergunta, turmaAtual)` | `turmaAtual` = o **objeto** da turma no alterar, `null` no cadastro | o nome em maiúsculas, sem repetir, ou `null` |
+| `lerAlunos(pergunta, alunosAtual)` | `alunosAtual` = `0` no cadastro | um número de 1 a 60, ou `null` |
+| `lerNomeCompleto(pergunta, nomeAtual)` | `nomeAtual` = `""` no cadastro | um nome com pelo menos duas palavras, ou `null` |
+
+**Map e Set**
+
+| Nome | Tipo | O que é / faz |
+|---|---|---|
+| `TURNOS` | `const`, Map | `1 → { nome: "Manhã", horario: "08h às 12h" }`, `2 → { nome: "Tarde", ... }`, `3 → { nome: "Noite", ... }` |
+| `laboratoriosPorId` | Map | id → objeto do laboratório |
+| `siglasCadastradas` | Set | as siglas de todos os cursos |
+| `horariosOcupados` | Set | um texto `"laboratorio-dia-turno"` por reserva |
+| `atualizarSiglas()` | função | esvazia o Set e põe nele a sigla de cada curso |
+| `chaveDoHorario(idLaboratorio, dia, turno)` | função | devolve o texto-chave: `chaveDoHorario(2, 3, 3)` → `"2-3-3"` |
+| `atualizarHorariosOcupados()` | função | esvazia o Set e põe nele a chave de cada reserva |
+| `buscarLaboratorio(id)` | função | o laboratório com aquele id, pelo Map (sem laço), ou `null` |
+| `siglaJaExiste(sigla, siglaAtual)` | função | **mudou o 2º parâmetro:** recebe a sigla atual do curso (`""` no cadastro). `true` se a sigla, em maiúsculas, é diferente da atual e já está no Set |
+| `horarioLivre(idLaboratorio, dia, turno)` | função | o mesmo do CP4, agora respondendo pelo Set |
+
+**Buscas, ordenação e calendário**
+
+| Função | Recebe | Devolve / faz |
+|---|---|---|
+| `buscaLinearPorId(lista, id)` | uma lista de objetos com `id` e um número | `{ posicao: ..., comparacoes: ... }`; `posicao` é `-1` se não achou |
+| `buscaBinariaPorId(lista, id)` | uma lista **ordenada por id** e um número | o mesmo formato da linear |
+| `buscarReservaPeloNumero()` | nada | a opção 7 do menu |
+| `copiarLista(lista)` | uma lista | uma **lista nova** com os mesmos itens |
+| `ordenarPorNome(lista)` | uma lista de objetos com `nome` | uma cópia em ordem alfabética, sem diferenciar maiúsculas (selection sort) |
+| `reservaVemDepois(a, b)` | duas reservas | `true` se `a` vem depois de `b`: primeiro pelo dia; no mesmo dia, pelo turno |
+| `ordenarPorDiaETurno(lista)` | uma lista de reservas | uma cópia em ordem de dia e turno (bubble sort) |
+| `montarGrade(idLaboratorio)` | o id de um laboratório | uma matriz 6 x 3 (`grade[dia][turno]`, começando em 0): `""` se livre, senão o nome da turma |
+| `mostrarCalendario()` | nada | a opção 6 do menu |
+| `adicionarReserva(pedido)` | (igual ao CP4) | agora também atualiza o `horariosOcupados` |
+| `removerReserva(id)` | o id de uma reserva | remove a reserva e atualiza o `horariosOcupados`; devolve `true`, ou `false` se o id não existe |
+| `listaDeProfessores(lista)`, `listaDeReservas(lista)` | a lista a mostrar | a lista numerada **da lista recebida** (agora pode vir ordenada) |
+
+### Dicas (sem a resposta)
+
+- `lerNumero` é **o mesmo bloco** que você já escreveu muitas vezes. A variável começa em `null` ("ainda não tenho o número"), e no fim há um único `return`.
+- `lerTexto` tem três saídas para uma resposta: texto preenchido, em branco **com** valor atual, em branco **sem** valor atual.
+- As funções `lerSigla`, `lerNomeDaTurma`, `lerAlunos` e `lerNomeCompleto` têm o próprio laço, e a leitura dentro dele é uma chamada à `lerTexto`.
+- No código que chama, o teste do Cancelar muda: de `=== 0` (ou `=== -1`) para `=== null`.
+- `montarGrade`: crie a matriz vazia como no 12.1 e depois percorra as reservas. O `- 1` existe porque dia e turno são guardados de 1 em diante, e a matriz começa em 0.
+- `mostrarCalendario`: laço aninhado (12.2) montando um texto para o `alert`. A `turnoPermitido` diz o que está "fechado".
+- `buscaBinariaPorId` é a `buscaBinaria` do 12.3, comparando o `id` de `lista[meio]`.
+- A busca binária exige lista ordenada: copie a lista e use `sort(function (a, b) { return a.id - b.id; })`.
+- `TURNOS.get(turno)` não precisa do `- 1`. E o Map não tem `length`: use `TURNOS.size`.
+- Chame `atualizarSiglas()` e `atualizarHorariosOcupados()` uma vez no começo do programa, antes do menu.
+- `ordenarPorNome` é o selection sort do 12.6. Compare os nomes com `toLowerCase()`: sem ele, um nome digitado em minúsculas iria para o fim, porque as maiúsculas vêm antes no computador.
+- `ordenarPorDiaETurno` é o bubble sort do 12.5. A pergunta "está fora de ordem?" tem dois critérios, por isso ganha uma função só para ela: a `reservaVemDepois`.
+- No cancelar, a posição escolhida é da lista **ordenada**. Remova pelo **id**, porque a posição na lista original é outra.
+
+### Exemplo de execução
+
+Calendário da Informática (opção 6, laboratório 2), com os dados iniciais:
 
 ```
 CALENDÁRIO DA SEMANA - Informática
@@ -485,32 +476,7 @@ Sexta: [Manhã livre] [Tarde livre] [Noite livre]
 Sábado: [Manhã livre] [Tarde fechado] [Noite fechado]
 ```
 
-**Passo 2. Buscas: linear x binária.** A busca de **professor por nome** (`buscarProfessor`) continua **linear**: o nome pode estar em qualquer lugar e a busca é por parte do nome. Já a **reserva pelo número** (id) dá para fazer das duas formas, contando as comparações. As duas funções devolvem um objeto com a posição e a contagem:
-
-```javascript
-// BUSCA BINÁRIA: só funciona com a lista ORDENADA por id.
-// Olha o meio e descarta a metade onde o id não pode estar.
-function buscaBinariaPorId(lista, id) {
-    let inicio = 0;
-    let fim = lista.length - 1;
-    let comparacoes = 0;
-    while (inicio <= fim) {
-        let meio = Math.floor((inicio + fim) / 2);
-        comparacoes = comparacoes + 1;
-        if (lista[meio].id === id) {
-            return { posicao: meio, comparacoes: comparacoes };
-        }
-        if (lista[meio].id < id) {
-            inicio = meio + 1;
-        } else {
-            fim = meio - 1;
-        }
-    }
-    return { posicao: -1, comparacoes: comparacoes };
-}
-```
-
-A `buscaLinearPorId(lista, id)` é a mesma ideia com o `for` do começo ao fim. A `buscarReservaPeloNumero()` (opção 7 do menu) lê o número com `lerNumero`, copia a lista, garante a ordem por id com `sort(function (a, b) { return a.id - b.id; })` e mostra as duas contagens:
+Buscar reserva pelo número (opção 7, número `4`):
 
 ```
 Nº 4 - Quinta, Noite (18h30 às 22h30) - Eletrotécnica - ELT03 - Prof. Marcos Pereira
@@ -521,125 +487,50 @@ Busca binária: 3 comparações
 
 Com 4 reservas a diferença é pequena. Cadastre mais umas dez e procure a última: a linear cresce junto com a lista; a binária quase não muda.
 
-**Passo 3. Map: `TURNOS` e `laboratoriosPorId`.** No CP4, o nome e o horário do turno moravam em **dois arrays paralelos** (`TURNOS` e `HORARIOS`), o mesmo problema da aula 11. Agora, um Map só (o código do 12.4). O texto do horário fica:
+### Casos de teste
 
-```javascript
-function textoDoHorario(dia, turno) {
-    let dadosDoTurno = TURNOS.get(turno);
-    return DIAS[dia - 1] + ", " + dadosDoTurno.nome + " (" + dadosDoTurno.horario + ")";
-}
+**Parte 1, no console** (F12, aba Console, com a página aberta):
+
+| Digite | Responda nos `prompt` | Resultado esperado |
+|---|---|---|
+| `lerNumero("Teste", 1, 5)` | `9`, depois `abc`, depois `3` | "Valor inválido. Escolha de 1 a 5."; "Digite apenas números inteiros."; devolve `3` |
+| `lerNumero("Teste", 1, 5)` | Cancelar | `null` |
+| `lerTexto("Nome:", "ADM")` | em branco | `"ADM"` |
+| `lerTexto("Nome:", "")` | em branco, depois `  Lógica  ` | "Este campo é obrigatório."; devolve `"Lógica"` |
+| `lerTexto("Nome:", "")` | Cancelar | `null` |
+
+**Parte 2, no sistema.** Comece **cada linha** com os dados iniciais (recarregue a página com F5):
+
+| Ação | Resultado esperado |
+|---|---|
+| Menu: `0` | "Valor inválido. Escolha de 1 a 12." |
+| Menu: Cancelar | "Até logo!" |
+| Cursos → Cadastrar → sigla `adm` | "A sigla ADM já existe." (resposta do Set) |
+| Cursos → Alterar → 1 (ADM) → sigla em branco | Mantém ADM, sem acusar sigla repetida |
+| Cursos → Cadastrar → `dsw`, "Desenvolvimento web"; depois cadastrar `dsw` de novo | O segundo cadastro recusa: "A sigla DSW já existe." |
+| Calendário → 2 (Informática) | A grade do exemplo de execução |
+| Calendário → 5 (Enfermagem) | Terça: [Tarde ENF05]; todo o resto livre; sábado à tarde e à noite "fechado" |
+| Buscar reserva pelo número → `4` | A reserva Nº 4; linear 4, binária 3 |
+| Buscar reserva pelo número → `1` | A reserva Nº 1; linear 1, binária 2 |
+| Buscar reserva pelo número → `9` | "Reserva não encontrada."; linear 4, binária 3 |
+| Ver reservas | Título "RESERVAS DA SEMANA (bubble sort por dia e turno)"; ordem Nº 2 (segunda), Nº 3 (terça), Nº 1 (quarta), Nº 4 (quinta) |
+| Professores → Listar por nome | Carla Mendes, Juliana Alves, Marcos Pereira, Rafael Costa |
+| Professores → Listar | A ordem de cadastro: Carla, Rafael, Juliana, Marcos |
+| Nova reserva → Rafael, ADM, ADM10, Informática, Segunda, Manhã | "Horário ocupado. Entrar na lista de espera?" (resposta do Set) |
+| Cancelar reserva → 1 (na lista ordenada, é a Nº 2, segunda de manhã) → OK; depois a nova reserva da linha acima | "Reserva cancelada com sucesso."; depois "Reserva confirmada!" com a Nº 5 (o Set foi atualizado) |
+| Nova reserva → Juliana, ENF, ENF05, Enfermagem, Quarta, Manhã → Desfazer → OK; depois a mesma reserva de novo | "Reserva desfeita."; depois "Reserva confirmada!" (o horário ficou livre) |
+
+### Guardar no repositório da turma
+
+Dois commits, de dentro de `alunos/<sua-pasta>/`. Ao fim da **Parte 1**:
+
+```bash
+git add .
+git commit -m "refactor: junta os blocos de leitura em lerNumero e lerTexto"
+git push
 ```
 
-Repare que o Map usa **o próprio número do turno** como chave (1, 2, 3): não precisa do `- 1`. E como o Map não é array, a lista de turnos usa `TURNOS.size` no lugar de `length`.
-
-Os laboratórios são procurados pelo id o tempo todo (em cada texto de reserva). Como eles **não mudam** (são espaços físicos), o Map é montado **uma vez só**, no começo do programa, e a busca perde o laço:
-
-```javascript
-// Com o Map, não precisa de laço
-function buscarLaboratorio(id) {
-    if (laboratoriosPorId.has(id)) {
-        return laboratoriosPorId.get(id);
-    }
-    return null;
-}
-```
-
-**Passo 4. Set: `siglasCadastradas` e `horariosOcupados`.** Duas perguntas do sistema são do tipo "**já tem**?". São trabalho para o Set.
-
-A **sigla repetida**: no lugar do laço do `siglaJaExiste`, um Set com todas as siglas. Como os cursos **mudam**, o Set é montado de novo depois de cada cadastro, alteração ou exclusão:
-
-```javascript
-let siglasCadastradas = new Set();
-
-function atualizarSiglas() {
-    siglasCadastradas.clear();
-    for (let i = 0; i < cursos.length; i++) {
-        siglasCadastradas.add(cursos[i].sigla);
-    }
-}
-
-// Com o Set, não precisa de laço. siglaAtual = "" no cadastro.
-function siglaJaExiste(sigla, siglaAtual) {
-    let maiuscula = sigla.toUpperCase();
-    return maiuscula !== siglaAtual && siglasCadastradas.has(maiuscula);
-}
-```
-
-O **conflito de horário**: no CP4, o `horarioLivre` percorria todas as reservas. Agora, cada reserva vira um **texto-chave** `"laboratorio-dia-turno"` num Set. A reserva 1 (Informática, quarta, noite) vira `"2-3-3"`:
-
-```javascript
-let horariosOcupados = new Set();
-
-function chaveDoHorario(idLaboratorio, dia, turno) {
-    return idLaboratorio + "-" + dia + "-" + turno;
-}
-
-function atualizarHorariosOcupados() {
-    horariosOcupados.clear();
-    for (let i = 0; i < reservas.length; i++) {
-        let reserva = reservas[i];
-        horariosOcupados.add(chaveDoHorario(reserva.laboratorio, reserva.dia, reserva.turno));
-    }
-}
-
-// Com o Set, não precisa percorrer as reservas
-function horarioLivre(idLaboratorio, dia, turno) {
-    return horariosOcupados.has(chaveDoHorario(idLaboratorio, dia, turno)) === false;
-}
-```
-
-Repare: **quem chama** o `horarioLivre` não mudou nada (a `novaReserva` e a `atenderListaDeEspera` continuam iguais). Só o **jeito** de responder mudou. Para o Set nunca ficar desatualizado, toda mudança nas reservas passa por duas funções: `adicionarReserva(pedido)` e a nova `removerReserva(id)`, que fazem a mudança na lista e chamam `atualizarHorariosOcupados()`. O cancelar e o desfazer passam a usar `removerReserva`.
-
-| Atalho | Para quê | Antes (CP4) | Depois (CP5) | Remonta quando |
-|---|---|---|---|---|
-| `TURNOS` (Map) | nome e horário do turno | dois arrays paralelos | `TURNOS.get(2).horario` | nunca (é constante) |
-| `laboratoriosPorId` (Map) | achar o laboratório | laço na lista | `get(id)` | nunca (só leitura) |
-| `siglasCadastradas` (Set) | "a sigla já existe?" | laço na lista | `has(sigla)` | `atualizarSiglas()` |
-| `horariosOcupados` (Set) | conflito de horário | laço nas reservas | `has("2-3-3")` | `atualizarHorariosOcupados()` |
-
-**Passo 5. Ordenação à mão: professores por nome (selection) e reservas por dia e turno (bubble).** Primeiro, uma função que copia a lista, para não bagunçar a ordem de cadastro:
-
-```javascript
-function copiarLista(lista) {
-    let copia = [];
-    for (let i = 0; i < lista.length; i++) {
-        copia.push(lista[i]);
-    }
-    return copia;
-}
-```
-
-A `ordenarPorNome(lista)` é o selection sort do 12.6, comparando `ordenada[j].nome.toLowerCase() < ordenada[menor].nome.toLowerCase()` (sem o `toLowerCase`, um nome digitado em minúsculas iria para o fim, porque as maiúsculas vêm antes no computador). Ela devolve a cópia ordenada e entra no submenu de professores como "Listar por nome".
-
-A `ordenarPorDiaETurno(lista)` é o bubble sort do 12.5. A única diferença é a pergunta "está fora de ordem?", que agora tem **dois critérios** e por isso ganha uma função só para ela:
-
-```javascript
-function reservaVemDepois(a, b) {
-    if (a.dia !== b.dia) {
-        return a.dia > b.dia;
-    }
-    return a.turno > b.turno;
-}
-
-// BUBBLE SORT: compara vizinhos e troca se estiverem fora de ordem
-function ordenarPorDiaETurno(lista) {
-    let ordenada = copiarLista(lista);
-    for (let volta = 0; volta < ordenada.length - 1; volta++) {
-        for (let i = 0; i < ordenada.length - 1 - volta; i++) {
-            if (reservaVemDepois(ordenada[i], ordenada[i + 1])) {
-                let auxiliar = ordenada[i];
-                ordenada[i] = ordenada[i + 1];
-                ordenada[i + 1] = auxiliar;
-            }
-        }
-    }
-    return ordenada;
-}
-```
-
-Use-a no `verReservas()` e no `cancelarReserva()`, para a lista numerada sair em ordem de dia e turno. Cuidado no cancelar: a pessoa escolhe o número na lista **ordenada**, então a reserva escolhida é `ordenadas[posicao]`, e quem remove é `removerReserva(reserva.id)`, pelo **id** (a posição na lista original é outra).
-
-Teste tudo e faça o commit do CP5, de dentro de `alunos/joao-lucas/`:
+Ao fim da **Parte 2**:
 
 ```bash
 git add .
@@ -647,7 +538,7 @@ git commit -m "feat: adiciona calendario, buscas, Map, Set e ordenacoes (CP5)"
 git push
 ```
 
-Agora, abra o Pull Request da branch `joao-lucas/cp5` para a `main` e confira o check do Action (só a sua pasta, `node --check` nos `.js`, nenhum arquivo indevido). O professor revisa e comenta no PR; você corrige na mesma branch e faz push de novo, e o professor faz o merge. A partir da aula 13, o trabalho segue numa branch nova, criada do mesmo jeito (`git switch main`, `git pull`, `git switch -c joao-lucas/<assunto>`).
+Agora, abra o Pull Request da branch `<sua-pasta>/cp5` para a `main` e confira o check do Action (só a sua pasta, `node --check` nos `.js`, nenhum arquivo indevido). O professor revisa e comenta no PR; você corrige na mesma branch e faz push de novo, e o professor faz o merge. A partir da aula 13, o trabalho segue numa branch nova, criada do mesmo jeito (`git switch main`, `git pull`, `git switch -c <sua-pasta>/<assunto>`).
 
 ## 12.10 Erros comuns
 
