@@ -530,7 +530,7 @@ Se o check ficar ✘ ou faltar alguma coisa, corrija, faça commit e push na mes
 2. **Pastas.** Crie, só pelo terminal, a estrutura `estudos/logica/aula03`. Confira com `dir` ou `ls` em cada nível.
 3. **Primeiro commit.** Na pasta `teste-git`, crie `anotacoes.txt`, faça um commit; altere o arquivo, faça outro commit. Mostre os dois com `git log --oneline`.
 4. **Dois commits separados.** Crie dois arquivos (`a.txt` e `b.txt`), mas faça um commit para cada um, usando `git add` com o nome do arquivo. Confira no `git status` entre um e outro.
-5. **CSV na mão.** No Bloco de Notas, crie `turma.csv` com o cabeçalho `numero;nome;idade` e 3 colegas. Salve em UTF-8 e abra no Excel: as colunas apareceram certas?
+5. **CSV na mão.** No Bloco de Notas, crie `turma.csv` com o cabeçalho `numero;nome;idade` e 3 colegas. Salve em UTF-8 e abra no Excel: as colunas apareceram certas? Se os acentos virarem `Ã£`, abra pelo Excel em **Dados → De Texto/CSV** e escolha a origem **UTF-8**.
 6. **CSV no Excel.** Faça o caminho contrário: crie uma tabela de 3 filmes (`titulo;ano;genero`) no Excel, salve como CSV UTF-8 e abra no Bloco de Notas. Qual é o separador?
 7. **(Projeto)** Faça o CP1 completo (seção 3.8): 4 commits na sua branch, push e Pull Request com o check ✔.
 8. **(Projeto)** Acrescente ao README a foto do fluxograma do desafio da aula 2 (excluir curso), faça commit e push na mesma branch. No PR, abra a aba **Commits** e confira que agora são 5 commits, sem abrir outro PR.

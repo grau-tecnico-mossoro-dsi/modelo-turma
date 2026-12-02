@@ -359,7 +359,7 @@ Ao terminar, tire uma **foto nítida** de cada fluxograma, com boa luz e sem cor
 5. **Média com parada.** Leia notas até o usuário digitar −1 e mostre a média. Você vai precisar de **duas** variáveis que começam em 0: uma soma e uma contagem de notas.
 6. **Traduza.** Escreva em pseudocódigo (como na seção 2.8) o fluxograma do par ou ímpar.
 7. **(Projeto)** Desenhe o fluxograma do **cadastro de turma** da aula 1: curso escolhido da lista (repete enquanto o número não está na lista), nome obrigatório (repete enquanto vazio), alunos de 1 a 60 (repete enquanto inválido).
-8. **(Projeto)** No Fluxograma 1, acrescente uma pergunta antes de tudo: "o laboratório escolhido existe na lista?". Se não existir, avisar e pedir de novo.
+8. **(Projeto)** No Fluxograma 1, logo depois de ler o laboratório, acrescente a pergunta "o laboratório escolhido existe na lista?". Se não existir, avisar e pedir de novo.
 
 ## 2.13 Desafio para a próxima aula
 

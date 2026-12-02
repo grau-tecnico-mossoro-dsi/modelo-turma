@@ -393,7 +393,7 @@ fimalgoritmo
 5. **Teste de mesa.** Faça o teste de mesa do algoritmo da seção 7.8 e confira rodando no VisualG.
 6. **Validação reaproveitada.** Crie `funcao lerEntre(minimo, maximo: inteiro): inteiro` (como `lerOpcao`, mas com mínimo também). Use-a para ler uma idade (0 a 120) e uma nota (0 a 10).
 7. **(Projeto) Nome do dia.** No `aula07-regras-em-funcoes.alg`, crie `funcao nomeDoDia(dd: inteiro): caractere` que devolve "Segunda", "Terça" ... "Sábado" (use `escolha`), e use-a na `mostrarGrade` no lugar de `Dia 1`, `Dia 2`...
-8. **(Projeto) Percentual de ocupação.** Transforme o desafio da aula 6 em `funcao percentualDeOcupacao(): real` (conta os horários ocupados da grade e devolve `ocupados / 16 * 100`). Teste com a grade das duas reservas fixas: o resultado é 12.5 (2 de 16).
+8. **(Projeto) Percentual de ocupação.** Transforme o desafio da aula 6 em `funcao percentualDeOcupacao: real` (sem parâmetros, então sem `()`, como na seção 7.2) (conta os horários ocupados da grade e devolve `ocupados / 16 * 100`). Teste com a grade das duas reservas fixas: o resultado é 12.5 (2 de 16).
 
 ## 7.11 Desafio para a próxima aula
 
